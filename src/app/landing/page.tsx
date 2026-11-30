@@ -90,10 +90,10 @@ const GROUPS: { id: string; eyebrow: string; title: string; text: string; items:
   {
     id: "pergunte",
     eyebrow: "Pergunte",
-    title: "Um assistente que explica",
-    text: "Tire dúvidas sobre política e sobre os números que você está vendo.",
+    title: "A Lia, sua assistente de política",
+    text: "Ela conhece tudo o que está no app e responde em linguagem simples, por texto ou por voz.",
     items: [
-      { icon: <IconChat />, title: "Assistente em todas as telas", text: "Pergunte em linguagem simples. O botão Perguntar ao lado de cada gráfico já envia o contexto." },
+      { icon: <IconChat />, title: "A Lia em todas as telas", text: "Notícias, representantes, orçamento, indicadores, metas, PIB e inflação: a Lia busca nos dados do app, mostra gráficos na conversa e leva você à tela certa. Fale pelo microfone ou digite." },
       { icon: <IconHelp />, title: "Tour em cada tela", text: "Na primeira visita, cada módulo se apresenta. Depois, é só tocar em ? para rever." },
     ],
   },

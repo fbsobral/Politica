@@ -11,6 +11,7 @@ import { partyPositions } from "@/lib/quiz/calc";
 import { fmtPos, radarBand } from "@/lib/quiz/describe";
 import { ROLE_LABEL } from "@/lib/taxonomy";
 import { normalize } from "@/lib/text";
+import { DATA_TOOL_NAMES, DATA_TOOLS, runDataTool, type ToolCtx } from "./data-tools";
 
 export type Source = { title: string; url: string; source: string };
 
@@ -48,6 +49,7 @@ export const TOOLS: Anthropic.Tool[] = [
     description: "Próximas sessões e votações recentes de plenário da Câmara e do Senado.",
     input_schema: { type: "object", properties: {} },
   },
+  ...DATA_TOOLS,
 ];
 
 const fmtDate = (d: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" }).format(d);
@@ -149,16 +151,17 @@ async function agendaCongresso(): Promise<string> {
 }
 
 /** Executa uma ferramenta pedida pelo modelo. Erros viram texto para o modelo se explicar, nunca derrubam a conversa. */
-export async function runTool(user: User, name: string, input: Record<string, unknown>, sources: Source[]): Promise<string> {
+export async function runTool(user: User, name: string, input: Record<string, unknown>, sources: Source[], ctx?: ToolCtx): Promise<string> {
   try {
     const out =
-      name === "buscar_noticias" ? await buscarNoticias(user, input, sources)
+      DATA_TOOL_NAMES.has(name) ? await runDataTool(ctx ?? { user, cards: [] }, name, input)
+      : name === "buscar_noticias" ? await buscarNoticias(user, input, sources)
       : name === "ver_politico" ? await verPolitico(user, input, sources)
       : name === "ver_partido" ? await verPartido(user, input, sources)
       : name === "orcamento" ? await orcamento(user, input)
       : name === "agenda_congresso" ? await agendaCongresso()
       : "Ferramenta desconhecida.";
-    return out.length > 3500 ? `${out.slice(0, 3499)}…` : out;
+    return out.length > 6000 ? `${out.slice(0, 5999)}…` : out;
   } catch (err) {
     console.warn("[agent:tool]", name, (err as Error).message);
     return "Não consegui buscar isso agora.";

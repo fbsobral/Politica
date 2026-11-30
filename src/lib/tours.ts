@@ -58,10 +58,10 @@ export function generalTour(city: string): Tour {
       },
       {
         screen: "chat", art: "ask",
-        title: "Pergunte quando tiver dúvida",
-        text: "O assistente responde sobre política e sobre os números que você está vendo. O botão Perguntar ao lado de cada gráfico já envia o contexto.",
-        tips: ["O botão do assistente fica no canto da tela, em qualquer página"],
-        links: [{ href: "/conversar", label: "Abrir o assistente" }],
+        title: "Conheça a Lia",
+        text: "A Lia é a assistente do Política: ela alcança tudo o que está no app (notícias, representantes, orçamento, indicadores, metas e resultados) e responde em linguagem simples, com gráficos e a fonte.",
+        tips: ["Pergunte por texto ou pelo microfone", "O botão Perguntar ao lado de cada gráfico já envia o contexto", "Ctrl/⌘ + K abre a Lia em qualquer tela"],
+        links: [{ href: "/conversar", label: "Conversar com a Lia" }],
       },
       {
         screen: "alerts", art: "bell",
@@ -257,9 +257,9 @@ export const MODULE_TOURS: Tour[] = [
   },
   {
     id: "conversar",
-    name: "Pergunte",
+    name: "Lia",
     match: at("/conversar"),
-    steps: [{ screen: "chat", art: "ask", title: "Converse sobre política", text: "Pergunte sobre notícias, políticos, votações e os números do app. O assistente responde em linguagem simples e indica as fontes.", tips: ["Use as sugestões para começar", "Confira informações importantes nas fontes indicadas"] }],
+    steps: [{ screen: "chat", art: "ask", title: "Converse com a Lia", text: "Pergunte sobre qualquer coisa do app: notícias, políticos, votações, orçamento, indicadores, metas, PIB, inflação. A Lia responde em linguagem simples, mostra gráficos, leva você às telas certas e indica as fontes.", tips: ["Toque no microfone para falar a pergunta", "Use as próximas perguntas sugeridas para aprofundar", "Toque em Ouvir para escutar a resposta"] }],
   },
 ];
 

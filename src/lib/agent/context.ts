@@ -93,6 +93,10 @@ export async function describePage(path: string | undefined): Promise<string | n
   if (pathname.startsWith("/eleicoes")) return "tela de Eleições";
   if (pathname.startsWith("/checagens")) return "checagem de fatos";
   if (pathname.startsWith("/representantes")) return "lista de representantes";
+  const esfera = params.get("esfera");
+  const MOD: [string, string][] = [["/diagnostico", "Diagnóstico do gasto público"], ["/pilares", "Pilares (resultado de cada área do governo)"], ["/indicadores", "Indicadores"], ["/score", "Score dos governos"], ["/roi", "ROI do orçamento"], ["/expectativa-fiscal", "Expectativa fiscal (LOA × realizado)"], ["/impostos", "Impostos"], ["/pib", "PIB por setor"], ["/inflacao", "Inflação e juros"], ["/salarios", "Salários e lucros"], ["/ibovespa", "Ibovespa"], ["/novidades", "Novidades"], ["/diario-oficial", "Diário Oficial"], ["/alertas", "Alertas"], ["/favoritos", "Favoritos"]];
+  const mod = MOD.find(([p]) => pathname.startsWith(p));
+  if (mod) return `tela ${mod[1]}${esfera ? ` (esfera: ${esfera})` : ""}`;
   if (pathname === "/") return "feed de notícias";
   return null;
 }

@@ -7,7 +7,7 @@ import { runAgent, type ChatMessage } from "@/lib/agent/run";
 import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 90;
 
 function dayStartSP(): Date {
   const ymd = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   if (message.length < 2) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const history = (Array.isArray(body?.history) ? body!.history : [])
     .filter((m): m is ChatMessage => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string")
-    .slice(-8);
+    .slice(-10);
 
   const cfg = await getSettings();
   const limit = Number(cfg.chatDailyLimit) || 0;
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
   try {
     const r = await runAgent(user, history, message, typeof body?.page === "string" ? body.page.slice(0, 200) : undefined, typeof body?.focus === "string" ? body.focus.slice(0, 2800) : undefined);
-    return NextResponse.json({ text: r.text, sources: r.sources, remaining: left === null ? null : Math.max(0, left - 1) });
+    return NextResponse.json({ text: r.text, sources: r.sources, cards: r.cards, suggestions: r.suggestions, remaining: left === null ? null : Math.max(0, left - 1) });
   } catch (err) {
     if (err instanceof BudgetError) return NextResponse.json({ error: "O limite diário de IA do app foi atingido. Tente mais tarde." }, { status: 503 });
     console.warn("[agent]", (err as Error).message);

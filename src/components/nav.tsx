@@ -55,7 +55,7 @@ const MENU: Entry[] = [
       { href: "/checagens", label: "Checagens", hint: "Boatos e declarações verificados", icon: <IconShield />, match: (p) => p.startsWith("/checagens") },
     ],
   },
-  { label: "Pergunte", href: "/conversar", match: (p) => p.startsWith("/conversar") },
+  { label: "Lia", href: "/conversar", match: (p) => p.startsWith("/conversar") },
 ];
 
 /** Aparece dentro de um <Link> enquanto a página de destino carrega. */

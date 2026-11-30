@@ -49,7 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {UFS[user.uf]} · Notícias coletadas de feeds públicos a cada hora e classificadas por IA. Representantes: Câmara dos Deputados, Senado e TSE.
         </p>
       </footer>
-      <AgentLauncher hints={{ city: user.municipality ?? "sua cidade", party: user.party && user.party !== "NONE" ? user.party : null, hasQuiz: Boolean(user.quizAnswers) }} />
+      <AgentLauncher hints={{ city: user.municipality ?? "sua cidade", party: user.party && user.party !== "NONE" ? user.party : null, hasQuiz: Boolean(user.quizAnswers), name: user.name }} />
       <MobileNav />
       <Onboarding seen={Object.keys((user.onboarding ?? {}) as Record<string, string>)} city={user.municipality} release={release} />
     </div>
