@@ -12,6 +12,7 @@ import { getInflation } from "@/lib/inflation";
 import { getIbovespa } from "@/lib/ibovespa";
 import { getTaxes } from "@/lib/taxes";
 import { getGdp } from "@/lib/gdp";
+import { sendReleaseEmails } from "@/lib/releases";
 import { getLaborShare } from "@/lib/labor-share";
 import { billLabels } from "@/lib/bills";
 import { camaraAgenda, camaraVotes, senadoAgenda, senadoVotes } from "@/lib/open-data";
@@ -136,6 +137,14 @@ export const JOBS = {
       }
     }
     return due.length ? out : { nada: "nenhum grupo vencido" };
+  },
+  /** e-mail de novidades: envia a novidade marcada em Admin → Novidades para todos os usuários (uma vez por pessoa) */
+  async releaseEmail() {
+    const pending = await db.setting.findUnique({ where: { key: "releaseEmailPending" } });
+    if (!pending?.value) return { nada: "nenhuma novidade na fila" };
+    const result = await sendReleaseEmails(pending.value);
+    await db.setting.delete({ where: { key: "releaseEmailPending" } }).catch(() => undefined);
+    return result;
   },
   /** candidatos das eleições 2026 (presidente, governador, senado) */
   async candidates() {

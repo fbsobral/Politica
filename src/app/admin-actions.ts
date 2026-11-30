@@ -296,3 +296,74 @@ export async function confirmAllAiTiers() {
   revalidatePath("/admin/veiculos");
   goTiers("ok", `${r.count} sugestão(ões) da IA confirmada(s).`);
 }
+
+// ───────── Novidades ─────────
+import type { ReleaseSlide } from "@/lib/releases";
+
+/** Lê os slides do formulário (slide_0_title, slide_0_text, …); marcar "remover" tira o slide. */
+function slidesFromForm(formData: FormData): ReleaseSlide[] {
+  const n = Number(formData.get("slides_count")) || 0;
+  const out: ReleaseSlide[] = [];
+  for (let i = 0; i < n; i++) {
+    const g = (k: string) => String(formData.get(`slide_${i}_${k}`) ?? "").trim();
+    if (formData.get(`slide_${i}_remove`) === "on") continue;
+    const title = g("title"), text = g("text");
+    if (!title && !text) continue;
+    const tips = g("tips").split("\n").map((t) => t.trim()).filter(Boolean);
+    // links: uma por linha, "Rótulo | /caminho" (só caminhos internos)
+    const links = g("links").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter(([label, href]) => label && href && href.startsWith("/") && !href.startsWith("//")).map(([label, href]) => ({ label, href }));
+    const screen = g("screen");
+    out.push({ title, text, ...(tips.length ? { tips } : {}), ...(links.length ? { links } : {}), ...(screen ? { screen } : { art: "logo" }) });
+  }
+  return out;
+}
+
+export async function createRelease() {
+  await requireAdmin();
+  const slug = `n-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 6)}`;
+  const r = await db.release.create({ data: { slug, title: "Novidades", summary: "", slides: [{ title: "", text: "", art: "logo" }] as never } });
+  redirect(`/admin/novidades/${r.id}`);
+}
+
+export async function saveRelease(id: string, formData: FormData) {
+  await requireAdmin();
+  const intent = String(formData.get("intent") ?? "save");
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120) || "Novidades";
+  const summary = String(formData.get("summary") ?? "").trim().slice(0, 600);
+  const slides = slidesFromForm(formData);
+  if (intent === "add") slides.push({ title: "", text: "", art: "logo" });
+  await db.release.update({ where: { id }, data: { title, summary, slides: slides as never } });
+  if (intent === "publish") await db.release.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date() } });
+  if (intent === "unpublish") await db.release.update({ where: { id }, data: { status: "DRAFT", publishedAt: null } });
+  revalidatePath("/admin/novidades");
+  revalidatePath("/novidades");
+  redirect(`/admin/novidades/${id}?ok=${intent}`);
+}
+
+export async function deleteRelease(id: string) {
+  await requireAdmin();
+  await db.release.delete({ where: { id } }).catch(() => undefined);
+  revalidatePath("/admin/novidades");
+  redirect("/admin/novidades?ok=removida");
+}
+
+/** Envia para o próprio admin, para conferir como fica. */
+export async function testReleaseEmail(id: string) {
+  const admin = await requireAdmin();
+  const { releaseEmailHtml } = await import("@/lib/releases");
+  const { sendEmail } = await import("@/lib/email");
+  const r = await db.release.findUnique({ where: { id } });
+  if (!r) return;
+  const ok = await sendEmail({ to: admin.email, subject: `[Teste] ${r.title} · Política`, html: releaseEmailHtml(r, admin.email) });
+  redirect(`/admin/novidades/${id}?ok=${ok ? "teste" : "teste-falhou"}`);
+}
+
+/** Coloca a novidade na fila e dispara o envio para todos (em segundo plano, uma vez por pessoa). */
+export async function emailReleaseToAll(id: string) {
+  await requireAdmin();
+  const r = await db.release.findUnique({ where: { id }, select: { status: true } });
+  if (r?.status !== "PUBLISHED") redirect(`/admin/novidades/${id}?ok=publique-antes`);
+  await db.setting.upsert({ where: { key: "releaseEmailPending" }, create: { key: "releaseEmailPending", value: id }, update: { value: id } });
+  runJobDetached("releaseEmail").catch(() => undefined);
+  redirect(`/admin/novidades/${id}?ok=enviando`);
+}

@@ -81,6 +81,7 @@ export default async function ConfigPage({ searchParams }: { searchParams: Promi
               <TierPicker name="tiers_monthly" value={user.digestTiersMonthly} />
             </div>
             <Toggle name="alertEmails" defaultChecked={user.alertEmails} title="Alertas" desc="Aviso quando surgirem notícias das suas palavras-chave e dos políticos monitorados." />
+            <Toggle name="newsEmails" defaultChecked={user.newsEmails} title="Novidades da plataforma" desc="De vez em quando, um e-mail curto contando o que mudou no Política." />
           </div>
           <SubmitButton className="btn btn-primary mt-3" pendingText="Salvando…">Salvar preferências</SubmitButton>
         </form>

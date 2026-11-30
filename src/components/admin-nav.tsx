@@ -15,6 +15,7 @@ const GROUPS: { title: string; items: { href: string; label: string; hint: strin
       { href: "/admin/feeds", label: "Feeds RSS", hint: "De onde vêm as notícias", badge: "feeds" },
       { href: "/admin/veiculos", label: "Veículos e tiers", hint: "Nível de cada veículo", badge: "veiculos" },
       { href: "/admin/buscas", label: "Buscas", hint: "Google News por esfera e poder" },
+      { href: "/admin/novidades", label: "Novidades", hint: "Rascunhos, publicação, slider e e-mail" },
     ],
   },
   { title: "Operação", items: [{ href: "/admin/robo", label: "Robô", hint: "Parâmetros, execuções e ações" }, { href: "/admin/dados", label: "Dados", hint: "Atualização de cada base e indicador" }] },

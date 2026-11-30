@@ -92,6 +92,8 @@ model User {
   digestTiersWeekly  String @default("1,2,3")
   digestTiersMonthly String @default("1,2,3")
   alertEmails      Boolean  @default(true)
+  /// e-mails de novidades da plataforma
+  newsEmails       Boolean  @default(true)
   /// sigla do partido do usuário (ex.: "PT"); "NONE" = respondeu que não tem partido; null = ainda não perguntado
   party            String?
   /// respostas e pesos do quiz de perfil político (ver lib/quiz)
@@ -110,6 +112,7 @@ model User {
   alerts    Alert[]
   digests   DigestLog[]
   chatTurns ChatTurn[]
+  releaseEmails ReleaseEmail[]
 }
 
 model Source {
@@ -348,6 +351,40 @@ model RejectedCluster {
 }
 
 /// Cache dos dados de orçamento (Siconfi/Tesouro Nacional) por ente, ano e tipo.
+enum ReleaseStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Novidades da plataforma: rascunho escrito com o time, publicado pelo admin, mostrado num slider e enviado por e-mail.
+model Release {
+  id          String        @id @default(cuid())
+  /// identificador curto (vira a chave "novidades-<slug>" em User.onboarding)
+  slug        String        @unique
+  title       String
+  summary     String
+  /// slides: [{ title, text, tips?, links?: [{ href, label }], screen?, art? }]
+  slides      Json
+  status      ReleaseStatus @default(DRAFT)
+  publishedAt DateTime?
+  emailedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  emails      ReleaseEmail[]
+}
+
+/// Envio do e-mail de uma novidade para um usuário (evita mandar duas vezes).
+model ReleaseEmail {
+  id        String   @id @default(cuid())
+  releaseId String
+  userId    String
+  sentAt    DateTime @default(now())
+  release   Release  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([releaseId, userId])
+}
+
 model BudgetCache {
   key       String   @id
   data      Json

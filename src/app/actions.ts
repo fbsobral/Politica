@@ -50,6 +50,7 @@ export async function savePrefs(formData: FormData) {
       digestTiersWeekly: tiersOf(formData, "tiers_weekly"),
       digestTiersMonthly: tiersOf(formData, "tiers_monthly"),
       alertEmails: formData.get("alertEmails") === "on",
+      newsEmails: formData.get("newsEmails") === "on",
     },
   });
   revalidatePath("/configuracoes");

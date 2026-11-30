@@ -10,12 +10,14 @@ export function ConfirmButton({
   className = "btn btn-danger btn-sm",
   pendingText,
   formAction,
+  disabled,
 }: {
   children: React.ReactNode;
   message: string;
   className?: string;
   pendingText?: string;
   formAction?: (formData: FormData) => void | Promise<void>;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -23,7 +25,7 @@ export function ConfirmButton({
       type="submit"
       formAction={formAction}
       formNoValidate
-      disabled={pending}
+      disabled={pending || disabled}
       className={className}
       onClick={(e) => {
         if (!window.confirm(message)) e.preventDefault();

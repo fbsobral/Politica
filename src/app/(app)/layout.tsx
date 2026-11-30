@@ -6,12 +6,15 @@ import { AgentLauncher } from "@/components/agent/launcher";
 import { DesktopNav, MobileNav } from "@/components/nav";
 import { UserMenu } from "@/components/user-menu";
 import { Onboarding, TourButton } from "@/components/onboarding/tour";
+import { seenKey, slidesOf, unseenRelease } from "@/lib/releases";
 import { UFS } from "@/lib/taxonomy";
 import { requireUser } from "@/lib/user";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const isAdmin = user.role === "ADMIN";
+  const rel = await unseenRelease(user);
+  const release = rel ? { id: seenKey(rel.slug), title: rel.title, date: (rel.publishedAt ?? rel.updatedAt).toISOString(), steps: slidesOf(rel) } : null;
   return (
     <div className="min-h-screen pb-24 lg:pb-0">
       <Suspense fallback={null}><NavProgress /></Suspense>
@@ -48,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </footer>
       <AgentLauncher hints={{ city: user.municipality ?? "sua cidade", party: user.party && user.party !== "NONE" ? user.party : null, hasQuiz: Boolean(user.quizAnswers) }} />
       <MobileNav />
-      <Onboarding seen={Object.keys((user.onboarding ?? {}) as Record<string, string>)} city={user.municipality} />
+      <Onboarding seen={Object.keys((user.onboarding ?? {}) as Record<string, string>)} city={user.municipality} release={release} />
     </div>
   );
 }

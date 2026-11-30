@@ -15,6 +15,15 @@ export function openTour(which?: "geral") {
   window.dispatchEvent(new CustomEvent(TOUR_EVENT, { detail: which }));
 }
 
+/** Novidades no formato do slider (vem do servidor: só dados). */
+export type ReleaseTour = { id: string; title: string; date: string; steps: Tour["steps"] };
+const releaseAsTour = (r: ReleaseTour): Tour => ({ id: r.id, name: r.title, match: () => false, steps: r.steps });
+
+/** Abre um slider de novidades (pré-visualização no admin). */
+export function openRelease(r: ReleaseTour) {
+  window.dispatchEvent(new CustomEvent(TOUR_EVENT, { detail: releaseAsTour(r) }));
+}
+
 const IconAsk = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01" /></svg>
 );
@@ -41,7 +50,7 @@ const QUIET = ["/admin", "/configuracoes", "/mais"];
  * Tours de boas-vindas: o geral abre no primeiro acesso; depois, o de cada módulo abre na primeira visita à tela.
  * No celular é uma folha que sobe de baixo (arraste para o lado para avançar); no computador, uma janela central.
  */
-export function Onboarding({ seen: initialSeen, city }: { seen: string[]; city: string }) {
+export function Onboarding({ seen: initialSeen, city, release }: { seen: string[]; city: string; release?: ReleaseTour | null }) {
   const path = usePathname();
   const [seen, setSeen] = useState(() => new Set(initialSeen));
   const [tour, setTour] = useState<Tour | null>(null);
@@ -73,18 +82,24 @@ export function Onboarding({ seen: initialSeen, city }: { seen: string[]; city: 
       const id = setTimeout(() => show(general), 400);
       return () => clearTimeout(id);
     }
+    // novidades publicadas desde a última visita: antes do tour da tela
+    if (release && !seen.has(release.id)) {
+      const id = setTimeout(() => show(releaseAsTour(release)), 600);
+      return () => clearTimeout(id);
+    }
     if (skipAutoFor.current === path) return;
     const mod = findModuleTour(path);
     if (mod && !seen.has(mod.id)) {
       const id = setTimeout(() => show(mod), 700);
       return () => clearTimeout(id);
     }
-  }, [path, seen, tour, general, show]);
+  }, [path, seen, tour, general, show, release]);
 
   // botão "?" do topo
   useEffect(() => {
     const onOpen = (e: Event) => {
-      const which = (e as CustomEvent<string | undefined>).detail;
+      const which = (e as CustomEvent<string | Tour | undefined>).detail;
+      if (which && typeof which === "object") return show(which);
       show(which === "geral" ? general : findModuleTour(path) ?? general);
     };
     window.addEventListener(TOUR_EVENT, onOpen);
@@ -96,7 +111,8 @@ export function Onboarding({ seen: initialSeen, city }: { seen: string[]; city: 
     if (!t) return;
     setTour(null);
     if (t.id === "geral") skipAutoFor.current = path;
-    if (!seen.has(t.id)) {
+    // pré-visualização do admin (id "preview-…") não conta como vista
+    if (!seen.has(t.id) && !t.id.startsWith("preview-")) {
       setSeen((s) => new Set(s).add(t.id));
       start(() => void markTourSeen(t.id).catch(() => undefined));
     }
@@ -139,7 +155,7 @@ export function Onboarding({ seen: initialSeen, city }: { seen: string[]; city: 
         {/* topo: alça (celular), progresso e pular */}
         <div className="flex items-center gap-3 px-5 pb-2 pt-3 sm:pt-5">
           <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-line-strong sm:hidden" aria-hidden />
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-faint">{tour.id === "geral" ? "Boas-vindas" : `Como funciona · ${tour.name}`}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-faint">{tour.id === "geral" ? "Boas-vindas" : /^(novidades|preview)-/.test(tour.id) ? (/^novidades/i.test(tour.name) ? tour.name : `Novidades · ${tour.name}`) : `Como funciona · ${tour.name}`}</span>
           <button type="button" onClick={finish} className="ml-auto rounded-full px-2.5 py-1 text-sm font-medium text-muted hover:bg-ink/5 hover:text-ink">{last ? "Fechar" : "Pular"}</button>
         </div>
 
@@ -196,7 +212,7 @@ export function Onboarding({ seen: initialSeen, city }: { seen: string[]; city: 
           <div className="ml-auto flex gap-2">
             {step > 0 && <button type="button" onClick={prev} className="btn btn-secondary !px-4">Voltar</button>}
             <button type="button" onClick={next} className="btn btn-primary !px-5" data-primary>
-              {last ? (tour.id === "geral" ? "Começar" : "Entendi") : "Próximo"}
+              {last ? (tour.id === "geral" ? "Começar" : /^(novidades|preview)-/.test(tour.id) ? "Fechar" : "Entendi") : "Próximo"}
             </button>
           </div>
         </div>

@@ -30,6 +30,7 @@ export default async function MaisPage() {
     { href: "/diario-oficial", t: "Diário Oficial", d: `Edições de ${user.municipality}`, i: <IconStar /> },
     { href: "/favoritos", t: "Favoritos", d: "Notícias salvas", i: <IconStar /> },
     { href: "/alertas", t: "Alertas", d: "Palavras-chave e políticos", i: <IconBell /> },
+    { href: "/novidades", t: "Novidades", d: "O que mudou na plataforma", i: <IconStar /> },
     { href: "/configuracoes", t: "Conta", d: "E-mails e localização", i: <IconUser /> },
     ...(user.role === "ADMIN" ? [{ href: "/admin", t: "Administração", d: "Visão geral, usuários, fontes e robô", i: <IconShield /> }] : []),
   ];
@@ -38,7 +39,7 @@ export default async function MaisPage() {
   const groups = [
     { title: "Política", hrefs: ["/conversar", "/partidos", "/perfil", "/eleicoes", "/checagens", "/diario-oficial"] },
     ...NUMBERS_SECTIONS.map((s) => ({ title: `Números · ${s.title}`, hrefs: s.hrefs })),
-    { title: "Sua conta", hrefs: ["/favoritos", "/alertas", "/configuracoes", "/admin"] },
+    { title: "Sua conta", hrefs: ["/novidades", "/favoritos", "/alertas", "/configuracoes", "/admin"] },
   ];
   return (
     <div>
