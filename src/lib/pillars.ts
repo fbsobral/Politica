@@ -99,6 +99,8 @@ export type PillarDef = {
   icon: string;
   /** a pergunta que o pilar responde */
   question: string;
+  /** quem é responsável por quê (prefeitura, estado, União), para a pessoa saber de quem cobrar */
+  who: string;
   /** por que importa mais para quem tem menos (mesma lente do Diagnóstico) */
   lens: string;
   /** funções do orçamento que financiam o pilar (nomes normalizados, como no Diagnóstico) */
@@ -112,7 +114,7 @@ const n = (id: string, ...children: string[]): Node => ({ id, children: children
 
 export const PILLARS: PillarDef[] = [
   {
-    id: "saude", name: "Saúde", icon: "🩺", areas: ["saude"],
+    id: "saude", who: "Prefeitura: postos de saúde, vacinação e atenção básica · Estado: hospitais regionais e alta complexidade · União: financia e coordena o SUS", name: "Saúde", icon: "🩺", areas: ["saude"],
     question: "As pessoas estão vivendo mais e morrendo menos de causas evitáveis?",
     lens: "Cerca de 7 em cada 10 brasileiros dependem só do SUS; mortes de bebês e de mães se concentram nas famílias pobres.",
     tree: [n("mortalidade-5", "mortalidade-neonatal"), n("mortalidade-infantil", "mortalidade-neonatal"), n("mortalidade-materna"), n("expectativa-vida"), n("vacinacao-dtp", "vacinacao-sarampo"), n("gravidez-adolescente", "nascimentos-adolescentes"), n("mortalidade-cronicas"), n("suicidio"), n("gasto-saude-pib")],
@@ -121,7 +123,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "educacao", name: "Educação", icon: "📚", areas: ["educacao"],
+    id: "educacao", who: "Prefeitura: creche, pré-escola e ensino fundamental · Estado: ensino médio · União: universidades, institutos federais e complementação do Fundeb", name: "Educação", icon: "📚", areas: ["educacao"],
     question: "Todo mundo aprende a ler e os jovens estão estudando ou trabalhando?",
     lens: "8 em cada 10 alunos estão na escola pública; creche e ensino básico pesam mais para as famílias pobres.",
     tree: [n("creche"), n("pre-escola"), n("escola-15-17"), n("conclusao-medio", "conclusao-fund"), n("analfabetismo"), n("analfabetismo-censo"), n("nem-nem"), n("gasto-educacao-pib")],
@@ -132,7 +134,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "saneamento", name: "Saneamento básico", icon: "🚰", areas: ["saneamento"],
+    id: "saneamento", who: "Prefeitura: titular do serviço de água, esgoto e lixo (muitas vezes concedido a empresa estadual ou privada) · Estado: companhias estaduais · União: regras (Marco Legal) e financiamento", name: "Saneamento básico", icon: "🚰", areas: ["saneamento"],
     question: "As casas têm água encanada, esgoto e coleta de lixo?",
     lens: "A falta de água e de esgoto se concentra nos bairros pobres e causa doenças e mortes de crianças.",
     tree: [n("agua-rede", "agua-segura"), n("esgoto-rede", "sem-banheiro"), n("lixo-coletado"), n("mortes-saneamento")],
@@ -141,7 +143,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "seguranca", name: "Segurança", icon: "🛡", areas: ["seguranca publica"],
+    id: "seguranca", who: "Estado: polícias Militar e Civil e presídios · Prefeitura: guarda municipal, iluminação e prevenção · União: Polícia Federal, fronteiras e fundo de segurança", name: "Segurança", icon: "🛡", areas: ["seguranca publica"],
     question: "As pessoas estão protegidas da violência?",
     lens: "A violência letal atinge mais os bairros periféricos e os jovens negros.",
     tree: [n("homicidios", "homicidios-n"), n("homicidios-mulheres", "homicidios-mulheres-n")],
@@ -149,7 +151,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "mobilidade", name: "Mobilidade e trânsito", icon: "🚌", areas: ["transporte", "urbanismo"],
+    id: "mobilidade", who: "Prefeitura: ônibus, trânsito e calçadas · Estado: metrô, trens e rodovias estaduais · União: rodovias federais e regras de trânsito", name: "Mobilidade e trânsito", icon: "🚌", areas: ["transporte", "urbanismo"],
     question: "Dá para se deslocar com segurança e sem perder horas no caminho?",
     lens: "O transporte público é o meio de quem tem menos renda e mora mais longe do trabalho.",
     tree: [n("transito"), n("deslocamento-1h")],
@@ -157,7 +159,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "social", name: "Pobreza e desigualdade", icon: "🤝", areas: ["assistencia social", "direitos da cidadania"],
+    id: "social", who: "União: Bolsa Família e BPC · Prefeitura: CRAS, cadastro e acolhimento · Estado: apoio e cofinanciamento", name: "Pobreza e desigualdade", icon: "🤝", areas: ["assistencia social", "direitos da cidadania"],
     question: "Menos gente vive na pobreza e a renda está menos concentrada?",
     lens: "É o pilar que mede diretamente a vida de quem está na base da pirâmide.",
     tree: [n("pobreza", "pobreza-int"), n("pobreza-criancas"), n("inseguranca-grave", "inseguranca-alimentar"), n("gini"), n("renda-mulheres"), n("renda-negros")],
@@ -167,7 +169,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "trabalho", name: "Trabalho e renda", icon: "💼", areas: ["trabalho"],
+    id: "trabalho", who: "União: salário mínimo, leis trabalhistas, seguro-desemprego e política econômica · Estado e prefeitura: qualificação e atração de empresas", name: "Trabalho e renda", icon: "💼", areas: ["trabalho"],
     question: "Há trabalho, com direitos, e a renda dá para viver?",
     lens: "Para quem não tem patrimônio, o trabalho é a única fonte de renda.",
     tree: [n("desemprego", "subutilizacao", "desalento"), n("informalidade", "previdencia"), n("renda-trabalho", "pobreza-ocupados"), n("salario-minimo"), n("salario-medio", "pessoal-ocupado"), n("trabalho-infantil")],
@@ -175,7 +177,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "moradia", name: "Moradia", icon: "🏠", areas: ["habitacao"],
+    id: "moradia", who: "União: Minha Casa, Minha Vida · Prefeitura: uso do solo, regularização e urbanização de favelas · Estado: programas habitacionais", name: "Moradia", icon: "🏠", areas: ["habitacao"],
     question: "As famílias moram em casas adequadas e que cabem no bolso?",
     lens: "Moradia precária e o peso do aluguel atingem sobretudo as famílias de baixa renda.",
     tree: [n("moradia-precaria"), n("energia")],
@@ -185,7 +187,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "economia", name: "Economia", icon: "📈", areas: [],
+    id: "economia", who: "União: Banco Central (juros e inflação), impostos federais e política econômica", name: "Economia", icon: "📈", areas: [],
     question: "A economia cresce com preços estáveis?",
     lens: "Inflação alta corrói primeiro a renda de quem não tem como se proteger; crescimento gera empregos.",
     tree: [n("pib-cresc", "pib-pc"), n("ipca"), n("reservas")],
@@ -193,7 +195,7 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "contas", name: "Contas públicas", icon: "🏛", areas: [],
+    id: "contas", who: "Cada governo cuida das próprias contas; a Lei de Responsabilidade Fiscal vale para todos", name: "Contas públicas", icon: "🏛", areas: [],
     question: "O governo tem dinheiro para os serviços sem se afundar em dívida?",
     lens: "Dívida cara tira dinheiro dos serviços; ajustes mal feitos costumam cortar primeiro o gasto social.",
     tree: [n("divida-bruta", "divida-liquida", "divida-liquida-gg"), n("deficit-primario", "deficit-nominal"), n("dcl-rcl"), n("pessoal-rcl"), n("investimento-pct"), n("juros-pct")],
@@ -202,14 +204,14 @@ export const PILLARS: PillarDef[] = [
     ],
   },
   {
-    id: "familias", name: "Finanças das famílias", icon: "💳", areas: [],
+    id: "familias", who: "União e Banco Central: juros, crédito e regras de endividamento", name: "Finanças das famílias", icon: "💳", areas: [],
     question: "As famílias conseguem pagar as contas sem se endividar demais?",
     lens: "Juros altos e crédito caro pesam mais em quem já tem a renda apertada.",
     tree: [n("endividamento", "endividamento-sem-habitacao", "comprometimento"), n("inadimplencia", "inadimplencia-total")],
     gaps: [],
   },
   {
-    id: "ambiente", name: "Meio ambiente e clima", icon: "🌳", areas: ["gestao ambiental"],
+    id: "ambiente", who: "União: Ibama, ICMBio e metas do clima · Estado: licenciamento e fiscalização · Prefeitura: áreas verdes, lixo e defesa civil", name: "Meio ambiente e clima", icon: "🌳", areas: ["gestao ambiental"],
     question: "Estamos protegendo florestas, ar e água para as próximas gerações?",
     lens: "Enchentes, secas e calor extremo atingem primeiro quem mora em áreas de risco.",
     tree: [n("floresta"), n("pm25")],

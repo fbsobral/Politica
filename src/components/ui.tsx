@@ -115,6 +115,9 @@ export function Notice({ kind, children }: { kind: "ok" | "erro" | "info"; child
 }
 
 /** Abas Municipal / Estadual / Federal como links (?esfera=...), preservando outros parâmetros. */
+/** Nas abas, a esfera do jeito que a pessoa fala: a cidade dela, o estado dela, o país. */
+const SCOPE_TAB: Record<Scope, string> = { MUNICIPAL: "Minha cidade", ESTADUAL: "Meu estado", FEDERAL: "Brasil" };
+
 export function ScopeTabs({ base, scope, params = {}, noAll = false }: { base: string; scope: Scope | "ALL"; params?: Record<string, string | undefined>; noAll?: boolean }) {
   const href = (s: Scope | "ALL") => {
     const qs = new URLSearchParams();
@@ -122,13 +125,13 @@ export function ScopeTabs({ base, scope, params = {}, noAll = false }: { base: s
     return `${base}?${qs}`;
   };
   return (
-    <div role="tablist" aria-label="Esfera" className={`mb-4 grid gap-1 rounded-2xl border border-line bg-surface p-1 shadow-card sm:inline-grid ${noAll ? "grid-cols-3 sm:min-w-[23rem]" : "grid-cols-4 sm:min-w-[30rem]"}`}>
+    <div role="tablist" aria-label="Esfera" className={`mb-4 grid gap-1 rounded-2xl border border-line bg-surface p-1 shadow-card sm:inline-grid ${noAll ? "grid-cols-3 sm:min-w-[26rem]" : "grid-cols-4 sm:min-w-[33rem]"}`}>
       {((noAll ? ["MUNICIPAL", "ESTADUAL", "FEDERAL"] : ["ALL", "MUNICIPAL", "ESTADUAL", "FEDERAL"]) as (Scope | "ALL")[]).map((s) => {
         const active = s === scope;
         return (
           <Link key={s} role="tab" aria-selected={active} href={href(s)} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${active ? "bg-ink text-paper" : "text-muted hover:bg-ink/5 hover:text-ink"}`}>
             {s === "ALL" ? <span className="h-2 w-2 rounded-full bg-gradient-to-br from-municipal via-estadual to-federal" /> : <span className={`h-2 w-2 rounded-full ${SCOPE_DOT[s]}`} />}
-            {s === "ALL" ? "Todas" : SCOPE_LABEL[s]}
+            {s === "ALL" ? "Todas" : SCOPE_TAB[s]}
           </Link>
         );
       })}

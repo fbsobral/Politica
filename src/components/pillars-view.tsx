@@ -298,6 +298,10 @@ function PillarSection({ p, scope, place, mode, show }: { p: PillarResult; scope
         {p.spend && <span>Gasto em {p.spend.year}: {p.spend.perCapita ? <><b className="text-ink">{brlPc(p.spend.perCapita)}</b> por habitante · </> : null}{pct(p.spend.share)} do orçamento{p.spend.realChange5y != null && ` · ${p.spend.realChange5y >= 0 ? "+" : "−"}${Math.abs(p.spend.realChange5y * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% em 5 anos, já descontada a inflação`}</span>}
       </div>
       <p className="mt-2 rounded-xl border border-brand/25 bg-brand-soft/50 px-3.5 py-2 text-sm leading-relaxed"><b className="text-[11px] font-bold uppercase tracking-wide text-brand">Para quem tem menos · </b>{p.lens}</p>
+      <details className="mt-2 rounded-xl border border-line px-3.5 py-2 text-sm">
+        <summary className="cursor-pointer font-semibold text-ink">Quem cuida disso?</summary>
+        <ul className="mt-1.5 space-y-1 text-muted">{p.who.split(" · ").map((w) => { const [who, what] = w.split(": "); return <li key={w}>{what ? <><b className="text-ink">{who}:</b> {what}</> : w}</li>; })}</ul>
+      </details>
 
       {all.length > 0 ? <MetricsTable p={p} scope={scope} place={place} mode={mode} show={show} /> : p.nationalOnly ? (
         <p className="mt-4 rounded-xl bg-surface-2 p-3.5 text-sm text-muted">As métricas deste pilar só existem para o país inteiro. Veja a aba <a href="?esfera=federal" className="font-semibold text-brand hover:underline">Federal</a>.</p>

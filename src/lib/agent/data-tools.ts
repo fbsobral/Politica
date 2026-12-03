@@ -163,7 +163,7 @@ async function pilares(ctx: ToolCtx, input: { esfera?: string; pilar?: string })
   return `${r.place} (${scope.toLowerCase()}):\n` + list.map((p) => {
     const ms = p.metrics.flatMap((m) => [m, ...m.children]);
     if (!want) return `- ${p.name}: ${p.counts.ok} na meta, ${p.counts.perto} perto, ${p.counts.longe} longe${p.spend?.perCapita ? `; gasto ${brlShort(p.spend.perCapita)}/hab (${(p.spend.share * 100).toFixed(1)}% do orçamento)` : ""}${p.nationalOnly ? " (só dado nacional)" : ""}.`;
-    return `${p.name}: ${p.question}\n${ms.map((m) => `- ${m.name}: ${fmt(m, m.value)} em ${m.year}${m.partial ? ` (parcial ${m.partial.label})` : ""}${m.level !== scope ? ` [dado do ${m.level === "ESTADUAL" ? "estado" : "país"}]` : ""}; ${m.target ? `meta ${fmt(m, m.target.value)} (${BASIS[m.target.basis].label}: ${m.target.text})` : "sem meta"}; ${label[m.status]}${m.trend ? `; ${m.trend.dir} desde ${m.trend.year}` : ""}`).join("\n")}\nLacunas sem dado: ${p.gaps.map((g) => `${g.name} (meta: ${g.target})`).join("; ") || "nenhuma"}.`;
+    return `${p.name}: ${p.question}\nQuem cuida: ${p.who}\n${ms.map((m) => `- ${m.name}: ${fmt(m, m.value)} em ${m.year}${m.partial ? ` (parcial ${m.partial.label})` : ""}${m.level !== scope ? ` [dado do ${m.level === "ESTADUAL" ? "estado" : "país"}]` : ""}; ${m.target ? `meta ${fmt(m, m.target.value)} (${BASIS[m.target.basis].label}: ${m.target.text})` : "sem meta"}; ${label[m.status]}${m.trend ? `; ${m.trend.dir} desde ${m.trend.year}` : ""}`).join("\n")}\nLacunas sem dado: ${p.gaps.map((g) => `${g.name} (meta: ${g.target})`).join("; ") || "nenhuma"}.`;
   }).join("\n");
 }
 
