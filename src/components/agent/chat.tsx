@@ -141,7 +141,7 @@ function useDictation(onText: (t: string, final: boolean) => void) {
 
 const THINKING = ["Lendo sua pergunta…", "Consultando os dados do app…", "Cruzando os números…", "Escrevendo a resposta…"];
 
-export function Chat({ hints, variant = "page", focus = null, onClearFocus, autoFocus = false }: { hints: ChatHints; variant?: "page" | "panel"; onClose?: () => void; focus?: AskFocus | null; onClearFocus?: () => void; autoFocus?: boolean }) {
+export function Chat({ hints, variant = "page", focus = null, onClearFocus, autoFocus = false, initial = null }: { hints: ChatHints; variant?: "page" | "panel"; onClose?: () => void; focus?: AskFocus | null; onClearFocus?: () => void; autoFocus?: boolean; /** pergunta enviada ao abrir (ex.: "Me explica esta tela") */ initial?: { text: string; n: number } | null }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -215,6 +215,14 @@ export function Chat({ hints, variant = "page", focus = null, onClearFocus, auto
       setBusy(false);
     }
   }, [busy, msgs, pathname, search, focus, dict]);
+
+  // pergunta que chegou de fora (botão "Lia, me explica esta tela", barra da página inicial…)
+  const sentInitial = useRef<number | null>(null);
+  useEffect(() => {
+    if (!initial || sentInitial.current === initial.n || !enabled) return;
+    sentInitial.current = initial.n;
+    void send(initial.text);
+  }, [initial, enabled, send]);
 
   const speak = (i: number, text: string) => {
     const s = window.speechSynthesis;

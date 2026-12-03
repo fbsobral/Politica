@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { markTourSeen } from "@/app/actions";
+import { askLia } from "@/components/agent/ask-button";
 import { IconBell, IconCalendar, IconChart, IconCoins, IconCompass, IconFeed, IconFilter, IconFlag, IconLogo, IconPeople, IconShield, IconStar, IconVote } from "@/components/icons";
 import { findModuleTour, generalTour, type Tour } from "@/lib/tours";
 import { SCREENS } from "./screens";
@@ -87,12 +88,7 @@ export function Onboarding({ seen: initialSeen, city, release }: { seen: string[
       const id = setTimeout(() => show(releaseAsTour(release)), 600);
       return () => clearTimeout(id);
     }
-    if (skipAutoFor.current === path) return;
-    const mod = findModuleTour(path);
-    if (mod && !seen.has(mod.id)) {
-      const id = setTimeout(() => show(mod), 700);
-      return () => clearTimeout(id);
-    }
+    // os tours de cada tela não abrem mais sozinhos: ficam no botão "?" (menos interrupção)
   }, [path, seen, tour, general, show, release]);
 
   // botão "?" do topo
@@ -221,12 +217,46 @@ export function Onboarding({ seen: initialSeen, city, release }: { seen: string[
   );
 }
 
-/** Botão "?" do topo: reabre o tour da tela atual. */
+/** Botão "?" do topo: a Lia explica a tela com os dados de agora, ou o tour visual da tela. */
 export function TourButton() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [open]);
+  const hasTour = Boolean(findModuleTour(path));
   return (
-    <button type="button" onClick={() => openTour()} aria-label="Como funciona esta tela" title="Como funciona esta tela" className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-muted hover:text-ink">
-      ?
-    </button>
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Ajuda com esta tela" title="Ajuda com esta tela" className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-line bg-surface text-sm font-bold text-muted hover:text-ink">
+        ?
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-line bg-surface p-1.5 shadow-pop">
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); askLia("Me explica esta tela de um jeito simples: o que ela mostra, o que os números de agora querem dizer para mim e o que vale olhar primeiro."); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-ink/5">
+            <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full text-sm font-semibold text-white" style={{ background: "linear-gradient(135deg, var(--brand), #3b6fd1)" }} aria-hidden>L</span>
+            <span><b className="block text-sm">Lia, me explica esta tela</b><span className="block text-xs text-muted">Em linguagem simples, com os números de agora</span></span>
+          </button>
+          {hasTour && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); openTour(); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-ink/5">
+              <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand-soft text-brand" aria-hidden>?</span>
+              <span><b className="block text-sm">Como funciona esta tela</b><span className="block text-xs text-muted">Um tour rápido com imagens</span></span>
+            </button>
+          )}
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); openTour("geral"); }} className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-ink/5">
+            <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-ink/5 text-muted" aria-hidden>↺</span>
+            <span><b className="block text-sm">Rever as boas-vindas</b><span className="block text-xs text-muted">O que o Política oferece</span></span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

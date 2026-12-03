@@ -3,15 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ASK_EVENT, type AskFocus } from "./ask-button";
+import { ASK_EVENT, OPEN_AGENT_EVENT, type AskFocus } from "./ask-button";
 import { AGENT_NAME, Chat, LiaAvatar, type ChatHints } from "./chat";
 
-export const OPEN_AGENT_EVENT = "agent:open";
-
-/** Abre a Lia em qualquer tela (sem item em foco). */
-export function openAgent() {
-  window.dispatchEvent(new CustomEvent(OPEN_AGENT_EVENT));
-}
 
 /**
  * A Lia em qualquer tela: botão flutuante, atalho Ctrl/⌘+K e o botão "Perguntar" de gráficos e cartões.
@@ -20,13 +14,18 @@ export function openAgent() {
 export function AgentLauncher({ hints }: { hints: ChatHints }) {
   const [open, setOpen] = useState(false);
   const [focus, setFocus] = useState<AskFocus | null>(null);
+  const [initial, setInitial] = useState<{ text: string; n: number } | null>(null);
   const path = usePathname();
   useEffect(() => {
     const onAsk = (e: Event) => {
       setFocus((e as CustomEvent<AskFocus>).detail);
       setOpen(true);
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => {
+      const m = (e as CustomEvent<{ message?: string } | undefined>).detail?.message;
+      if (m) setInitial({ text: m, n: Date.now() });
+      setOpen(true);
+    };
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -82,7 +81,7 @@ export function AgentLauncher({ hints }: { hints: ChatHints }) {
             </div>
             <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-1">
               <Suspense fallback={null}>
-                <Chat hints={hints} variant="panel" focus={focus} onClearFocus={() => setFocus(null)} autoFocus />
+                <Chat hints={hints} variant="panel" focus={focus} onClearFocus={() => setFocus(null)} autoFocus initial={initial} />
               </Suspense>
             </div>
           </div>

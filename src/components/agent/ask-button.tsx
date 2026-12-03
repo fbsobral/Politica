@@ -10,6 +10,12 @@ export type AskFocus = {
 };
 
 export const ASK_EVENT = "agent:ask";
+export const OPEN_AGENT_EVENT = "agent:open";
+
+/** Abre a Lia; com `message`, já envia a pergunta (ex.: "Me explica esta tela"). */
+export function askLia(message?: string) {
+  window.dispatchEvent(new CustomEvent<{ message?: string }>(OPEN_AGENT_EVENT, { detail: { message } }));
+}
 
 /** Abre o assistente já com o item na conversa. */
 export function askAssistant(focus: AskFocus) {
