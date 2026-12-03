@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AskButton } from "@/components/agent/ask-button";
+import { CitizenActions } from "@/components/citizen-actions";
 import { MoneyMap } from "@/components/money-map";
 import { Verdict } from "@/components/verdict";
 import { EmptyState, Notice, PageHeader, ScopeTabs } from "@/components/ui";
@@ -40,7 +41,7 @@ function Lens() {
   );
 }
 
-function Card({ f, place }: { f: Finding; place: string }) {
+function Card({ f, place, level }: { f: Finding; place: string; level: "municipal" | "estadual" | "federal" }) {
   const s = SEV[f.severity];
   return (
     <article className="card p-5 sm:p-6" id={f.id}>
@@ -69,6 +70,9 @@ function Card({ f, place }: { f: Finding; place: string }) {
         </div>
       </div>
       {f.caveat && <p className="mt-3 text-xs leading-relaxed text-faint">Cuidado ao ler: {f.caveat}</p>}
+      <div className="mt-3">
+        <CitizenActions topic={f.title} keyword={f.title.split(":")[0].trim().slice(0, 60)} levels={[level]} share={`${place}: ${f.title}. ${f.summary}`} question={`Sobre este problema em ${place} (“${f.title}”): o que eu, como cidadão, posso fazer na prática? Quem procurar, como participar do orçamento e cobrar?`} />
+      </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <span className="text-xs text-faint">Fonte: {f.source}</span>
         <span className="flex items-center gap-3">
@@ -126,7 +130,7 @@ function Detail({ d, place }: { d: Diagnosis; place: string }) {
           <p className="eyebrow">Achados, do mais para o menos importante na lente</p>
           <h2 className="display text-2xl font-semibold">Onde estão os gargalos</h2>
         </div>
-        {d.findings.length ? d.findings.map((f) => <Card key={f.id} f={f} place={place} />) : <EmptyState title="Nenhum gargalo evidente">Com os dados disponíveis, nenhuma área passou dos limites de alerta. Isso não quer dizer que não haja problemas: confira Indicadores e Expectativa fiscal.</EmptyState>}
+        {d.findings.length ? d.findings.map((f) => <Card key={f.id} f={f} place={place} level={d.scope === "MUNICIPAL" ? "municipal" : d.scope === "ESTADUAL" ? "estadual" : "federal"} />) : <EmptyState title="Nenhum gargalo evidente">Com os dados disponíveis, nenhuma área passou dos limites de alerta. Isso não quer dizer que não haja problemas: confira Indicadores e Orçamento do ano.</EmptyState>}
       </section>
 
       {d.notes.length > 0 && <Notice kind="info">{d.notes.join(" ")}</Notice>}

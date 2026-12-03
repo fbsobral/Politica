@@ -1,5 +1,6 @@
 "use client";
 
+import { CitizenActions, levelsFrom } from "@/components/citizen-actions";
 import { Glossed } from "@/components/glossed";
 import { Fragment, useMemo, useState } from "react";
 import { AskButton } from "@/components/agent/ask-button";
@@ -356,6 +357,15 @@ function PillarSection({ p, scope, place, mode, show }: { p: PillarResult; scope
         <summary className="cursor-pointer font-semibold text-ink">Quem cuida disso?</summary>
         <ul className="mt-1.5 space-y-1 text-muted">{p.who.split(" · ").map((w) => { const [who, what] = w.split(": "); return <li key={w}>{what ? <><b className="text-ink">{who}:</b> {what}</> : w}</li>; })}</ul>
       </details>
+      <div className="mt-2">
+        <CitizenActions
+          topic={p.name}
+          keyword={p.name.split(" ")[0]}
+          levels={levelsFrom(p.who)}
+          share={`${p.icon} ${p.name} em ${place}: ${c.ok} metas cumpridas, ${c.longe} longe da meta. Veja os números no Política.`}
+          question={`Sobre ${p.name.toLowerCase()} em ${place}: o que eu, como cidadão, posso fazer na prática para cobrar melhorias? Quem procurar e como?`}
+        />
+      </div>
 
       {all.length > 0 ? <MetricsTable p={p} scope={scope} place={place} mode={mode} show={show} /> : p.nationalOnly ? (
         <p className="mt-4 rounded-xl bg-surface-2 p-3.5 text-sm text-muted">As métricas deste pilar só existem para o país inteiro. Veja a aba <a href="?esfera=federal" className="font-semibold text-brand hover:underline">Federal</a>.</p>
