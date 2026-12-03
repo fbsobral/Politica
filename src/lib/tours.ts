@@ -54,7 +54,7 @@ export function generalTour(city: string): Tour {
         title: "Os números do governo",
         text: "Veja para onde vai o dinheiro público, se o orçamento do ano está sendo cumprido, como está a inflação e se os indicadores melhoraram.",
         tips: ["Orçamento e Expectativa fiscal: receitas, gastos e a LOA", "Inflação e Ibovespa: preços, expectativas e a bolsa com o motivo das altas e quedas", "Indicadores, Score e ROI: resultados em até 30 anos"],
-        links: [{ href: "/diagnostico", label: "Diagnóstico" }, { href: "/pilares", label: "Pilares" }, { href: "/orcamento", label: "Orçamento" }, { href: "/expectativa-fiscal", label: "Expectativa fiscal" }, { href: "/pib", label: "PIB por setor" }, { href: "/inflacao", label: "Inflação e juros" }, { href: "/ibovespa", label: "Ibovespa" }, { href: "/impostos", label: "Impostos" }, { href: "/salarios", label: "Salários e lucros" }, { href: "/indicadores", label: "Indicadores" }, { href: "/score", label: "Score" }, { href: "/roi", label: "ROI" }],
+        links: [{ href: "/diagnostico", label: "Diagnóstico" }, { href: "/pilares", label: "Pilares" }, { href: "/orcamento", label: "Orçamento" }, { href: "/expectativa-fiscal", label: "Orçamento do ano" }, { href: "/pib", label: "PIB por setor" }, { href: "/inflacao", label: "Inflação e juros" }, { href: "/ibovespa", label: "Ibovespa" }, { href: "/impostos", label: "Impostos" }, { href: "/salarios", label: "Salários e lucros" }, { href: "/indicadores", label: "Indicadores" }, { href: "/score", label: "Score" }, { href: "/roi", label: "ROI" }],
       },
       {
         screen: "chat", art: "ask",
@@ -188,12 +188,12 @@ export const MODULE_TOURS: Tour[] = [
   },
   {
     id: "expectativa-fiscal",
-    name: "Expectativa fiscal",
+    name: "Orçamento do ano",
     match: at("/expectativa-fiscal"),
     steps: [
       { screen: "fiscal-cards", art: "target", title: "A LOA está sendo cumprida?", text: "A lei orçamentária (LOA) diz quanto se espera arrecadar e quanto se pode gastar no ano. Aqui comparamos o realizado até agora com essas metas.", tips: ["Os dados vêm do relatório que o governo envia ao Tesouro a cada dois meses"] },
       { screen: "fiscal-proj", art: "chart", title: "Projeção do fechamento", text: "Os cartões mostram onde receita e despesa devem fechar o ano. Segue a LOA quer dizer ficar a até 5% do previsto.", tips: ["A projeção usa o ritmo do mesmo período do ano passado (há meses que arrecadam mais, como os do IPTU)"] },
-      { screen: "fiscal-bars", art: "list", title: "Cada área frente à LOA", text: "Barra clara: previsto. Barra cheia: realizado. Círculo: projeção do fim do ano. Toque numa área para ver as subáreas.", tips: ["Troque entre empenhado, liquidado e pago", "Ordene por maior desvio para achar o que foge do planejado"] },
+      { screen: "fiscal-bars", art: "list", title: "Cada área frente ao orçado", text: "Barra clara: previsto. Barra cheia: realizado. Círculo: projeção do fim do ano. Toque numa área para ver as subáreas.", tips: ["Troque entre empenhado, liquidado e pago", "Ordene por maior desvio para achar o que foge do planejado"] },
     ],
   },
   {
@@ -251,7 +251,7 @@ export const MODULE_TOURS: Tour[] = [
   },
   {
     id: "roi",
-    name: "ROI do orçamento",
+    name: "O gasto deu resultado?",
     match: at("/roi"),
     steps: [{ screen: "roi", art: "coins", title: "O gasto deu resultado?", text: "Compare quanto se gastou numa área (saúde, educação, segurança…) com a evolução dos indicadores dessa área ao longo dos anos.", tips: ["Escolha a área de gasto e o indicador para comparar", "Correlação não é causa: use como ponto de partida para perguntas"] }],
   },

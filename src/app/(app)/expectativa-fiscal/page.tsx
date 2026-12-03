@@ -11,7 +11,7 @@ import { getFiscal, getFiscalSeries, getPrimaryPct, getPrimaryYtd, type PrimaryY
 import { SCOPE_SLUG, UFS } from "@/lib/taxonomy";
 import { requireUser } from "@/lib/user";
 
-export const metadata = { title: "Expectativa fiscal" };
+export const metadata = { title: "Orçamento do ano" };
 export const dynamic = "force-dynamic";
 
 const MONTH = ["", "fevereiro", "abril", "junho", "agosto", "outubro", "dezembro"];
@@ -24,7 +24,7 @@ function Verdict({ title, scope, done, projected, loa, updated, kind, seasonal, 
   const st = loaStatus(projected, loa);
   const d = loa > 0 ? projected / loa - 1 : 0;
   const bad = st !== null && st !== "segue" && (kind === "revenue" ? st === "abaixo" : st === "acima");
-  const label = st === "segue" ? "Segue a LOA" : st === "acima" ? "Acima da LOA" : st === "abaixo" ? "Abaixo da LOA" : "Sem LOA declarada";
+  const label = st === "segue" ? "Dentro do orçado" : st === "acima" ? "Acima do orçado" : st === "abaixo" ? "Abaixo do orçado" : "Sem orçamento declarado";
   const msg =
     kind === "revenue"
       ? st === "abaixo"
@@ -83,7 +83,7 @@ function Verdict({ title, scope, done, projected, loa, updated, kind, seasonal, 
         <dd className={`whitespace-nowrap text-right font-bold ${st === "segue" ? "text-ok" : bad ? "text-danger" : "text-muted"}`}>
           {st === "segue" ? "✓ segue" : st === "acima" ? `▲ acima (${signed(d)})` : st === "abaixo" ? `▼ abaixo (${signed(d)})` : "•"}
         </dd>
-        <dt className="whitespace-nowrap text-muted">Na LOA</dt><dd className="whitespace-nowrap text-right font-semibold tabular-nums">{brlShort(loa)}</dd>
+        <dt className="whitespace-nowrap text-muted">Orçado</dt><dd className="whitespace-nowrap text-right font-semibold tabular-nums">{brlShort(loa)}</dd>
         <dt className="whitespace-nowrap text-muted">Atualizado</dt>
         <dd className="whitespace-nowrap text-right tabular-nums">{brlShort(updated)}{loa > 0 && updated !== loa ? <span className="text-faint"> ({signed(updated / loa - 1)})</span> : null}</dd>
       </dl>
@@ -140,7 +140,7 @@ function Detail({ f, pibPct, ytd }: { f: FiscalData; pibPct: PrimaryPct | null; 
             <dd className="whitespace-nowrap text-right font-semibold tabular-nums">{brlShort(projBalance)}</dd>
             <dt className="whitespace-nowrap text-muted">Situação</dt>
             <dd className={`whitespace-nowrap text-right font-bold ${projBalance >= 0 ? "text-ok" : "text-danger"}`}>{projBalance >= 0 ? "▲ sobra" : "▼ falta"}</dd>
-            <dt className="whitespace-nowrap text-muted">Na LOA</dt><dd className="whitespace-nowrap text-right font-semibold tabular-nums">{brlShort(loaBalance)}</dd>
+            <dt className="whitespace-nowrap text-muted">Orçado</dt><dd className="whitespace-nowrap text-right font-semibold tabular-nums">{brlShort(loaBalance)}</dd>
             <dt className="whitespace-nowrap text-muted">Atualizado</dt><dd className="whitespace-nowrap text-right tabular-nums">{brlShort(t.revenue.updated - t.expense.updated)}</dd>
           </dl>
         </section>
@@ -269,7 +269,7 @@ export default async function ExpectativaFiscalPage({ searchParams }: { searchPa
   const place = scope === "MUNICIPAL" ? user.municipality : scope === "ESTADUAL" ? UFS[user.uf] : "Brasil";
   return (
     <div>
-      <PageHeader eyebrow={`Números · ${place} · previsto x realizado (RREO)`} title="Expectativa fiscal" />
+      <PageHeader eyebrow={`Números · ${place} · aprovado × gasto até agora`} title="Orçamento do ano" />
       <ScopeTabs base="/expectativa-fiscal" scope={scope} noAll />
       <Suspense key={scope} fallback={<Skeleton />}>
         <Content scope={scope} />

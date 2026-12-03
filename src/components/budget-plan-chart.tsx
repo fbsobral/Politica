@@ -36,7 +36,7 @@ export type PlanChartProps = {
 };
 
 const TOL = 0.05;
-const SORT_LABEL: Record<Sort, string> = { size: "Maior previsto", high: "Mais executado", low: "Menos executado", dev: "Maior desvio da LOA" };
+const SORT_LABEL: Record<Sort, string> = { size: "Maior previsto", high: "Mais executado", low: "Menos executado", dev: "Maior desvio do orçado" };
 
 type Shared = { base: Base; sort: Sort; stage: Stage };
 type Col = "name" | "base" | "done" | "share" | "rate" | "pace" | "pacev" | "proj" | "dev";
@@ -107,7 +107,7 @@ function Panel({ scope, year, period, plan, projection, view, base, sort, stage 
   const itemKind = (child: boolean) => (view === "revenue" ? (child ? "Item de receita" : "Fonte de receita") : view === "nature" ? "Tipo de gasto" : child ? "Subfunção" : "Função orçamentária");
   const askFocus = (i: PlanItem, child: boolean, v: { b: number; d: number; r: number | null; ritmo: number | null; p: number | null; dev: number | null }) => ({
     title: `${i.name} · ${scopeTxt}`,
-    text: `${itemKind(child)} "${i.name}" (${scopeTxt}), ${year}, até ${MONTH[period]} (${period}º bimestre do RREO). ${isExp ? "Dotação" : "Previsão"} ${base === "initial" ? "inicial (LOA)" : "atualizada"}: ${brl(v.b)}; ${isExp ? (st === "liquidated" ? "liquidado" : st === "paid" ? "pago" : "empenhado") : "arrecadado"}: ${brl(v.d)}${v.r !== null ? ` (${pc(v.r)} do previsto)` : ""}. ${v.ritmo !== null ? `Pace: ${pc(v.ritmo)} (${v.ritmo >= 1 ? "acima" : "abaixo"} do esperado para o mês).` : ""}${v.p !== null ? ` Projeção do fechamento: ${brl(v.p)}${v.dev !== null ? ` (${v.dev >= 0 ? "+" : "−"}${pc(Math.abs(v.dev))} frente à LOA)` : ""}.` : ""}`,
+    text: `${itemKind(child)} "${i.name}" (${scopeTxt}), ${year}, até ${MONTH[period]} (${period}º bimestre do RREO). ${isExp ? "Orçado" : "Previsão"} ${base === "initial" ? "inicial (LOA)" : "atualizada"}: ${brl(v.b)}; ${isExp ? (st === "liquidated" ? "liquidado" : st === "paid" ? "pago" : "empenhado") : "arrecadado"}: ${brl(v.d)}${v.r !== null ? ` (${pc(v.r)} do previsto)` : ""}. ${v.ritmo !== null ? `Pace: ${pc(v.ritmo)} (${v.ritmo >= 1 ? "acima" : "abaixo"} do esperado para o mês).` : ""}${v.p !== null ? ` Projeção do fechamento: ${brl(v.p)}${v.dev !== null ? ` (${v.dev >= 0 ? "+" : "−"}${pc(Math.abs(v.dev))} frente à LOA)` : ""}.` : ""}`,
     suggestions: ["O que é isto, em linguagem simples?", "Por que está acima ou abaixo do ritmo esperado?", "Isso é normal para esta época do ano?"],
   });
 
@@ -175,14 +175,14 @@ function Panel({ scope, year, period, plan, projection, view, base, sort, stage 
           <tr className="text-xs text-muted">
             {([
               ["name", catLabel, "left", undefined],
-              ["base", isExp ? "Dotação" : "Previsão", "right", undefined],
-              ["done", isExp ? (st === "liquidated" ? "Liquidado" : st === "paid" ? "Pago" : "Empenhado") : "Arrecadado", "right", undefined],
+              ["base", isExp ? "Orçado" : "Previsão", "right", undefined],
+              ["done", isExp ? (st === "liquidated" ? "Entregue (liquidado)" : st === "paid" ? "Pago" : "Reservado (empenhado)") : "Arrecadado", "right", undefined],
               ["share", "% do total", "right", "Parte do total realizado das categorias (nas subcategorias, parte da categoria-mãe)"],
               ["rate", "% exec.", "right", undefined],
-              ["pace", "Pace", "right", "Pace = % executado ÷ parte do ano que já passou. Acima de 100% = acima do esperado; abaixo de 100% = abaixo do esperado"],
-              ["pacev", "Pace em R$", "right", "Diferença entre o realizado e o valor esperado até agora (previsto × parte do ano que já passou). Positivo = acima do esperado; negativo = abaixo"],
+              ["pace", "Ritmo", "right", "Ritmo = % executado ÷ parte do ano que já passou. Acima de 100% = acima do esperado; abaixo de 100% = abaixo do esperado"],
+              ["pacev", "Ritmo em R$", "right", "Diferença entre o realizado e o valor esperado até agora (previsto × parte do ano que já passou). Positivo = acima do esperado; negativo = abaixo"],
               ["proj", "Projeção", "right", undefined],
-              ["dev", "vs LOA", "right", undefined],
+              ["dev", "vs orçado", "right", undefined],
             ] as [Col, string, "left" | "right", string | undefined][]).map(([key, label, align, tip]) => {
               const on = col?.key === key;
               return (
@@ -238,18 +238,18 @@ export function BudgetPlanChart({ scope, year, period, plan, projection }: PlanC
     <div>
       {/* principal sempre à vista; o resto em "Ajustes" no celular */}
       <ControlBar
-        summary={[st === "done" ? "Empenhado" : st === "liquidated" ? "Liquidado" : "Pago", base === "initial" ? "Previsto na LOA" : "Previsto atualizado", SORT_LABEL[sort]].join(" · ")}
+        summary={[st === "done" ? "Reservado (empenhado)" : st === "liquidated" ? "Entregue (liquidado)" : "Pago", base === "initial" ? "Orçado (lei orçamentária)" : "Previsto atualizado", SORT_LABEL[sort]].join(" · ")}
         primary={
           <Segmented label="Previsto" value={base} onChange={setBase} options={[
             { v: "updated", l: "Previsto atualizado", title: "Inclui os créditos e ajustes feitos durante o ano" },
-            { v: "initial", l: "Previsto na LOA", title: "Como aprovado na lei orçamentária (LOA)" },
+            { v: "initial", l: "Orçado (lei orçamentária)", title: "Como aprovado na lei orçamentária (LOA)" },
           ]} />
         }
       >
         {(hasLiq || hasPaid) && (
           <Segmented label="Estágio da despesa" value={st} onChange={setStage} options={[
-            { v: "done", l: "Empenhado", title: "Valor reservado para o gasto (contratado)" },
-            ...(hasLiq ? [{ v: "liquidated" as Stage, l: "Liquidado", title: "Serviço ou bem já entregue e conferido" }] : []),
+            { v: "done", l: "Reservado (empenhado)", title: "Valor reservado para o gasto (contratado)" },
+            ...(hasLiq ? [{ v: "liquidated" as Stage, l: "Entregue (liquidado)", title: "Serviço ou bem já entregue e conferido" }] : []),
             ...(hasPaid ? [{ v: "paid" as Stage, l: "Pago", title: "Dinheiro que já saiu do caixa" }] : []),
           ]} />
         )}
@@ -265,7 +265,7 @@ export function BudgetPlanChart({ scope, year, period, plan, projection }: PlanC
       </ControlBar>
 
       <p className="mb-4 text-xs leading-relaxed text-muted">
-        <b className="text-ink">% do total</b> = parte do total realizado (nas subcategorias, parte da categoria-mãe). <b className="text-ink">% exec.</b> = realizado ÷ previsto. <b className="text-ink">Pace</b> (ritmo) = % exec. ÷ {pc(pace)} (parte do ano que já passou): acima de 100% está acima do esperado para {MONTH[period]}, abaixo de 100%, abaixo do esperado. <b className="text-ink">Pace em R$</b> = realizado menos o valor esperado até agora (previsto × {pc(pace)}).
+        <b className="text-ink">% do total</b> = parte do total realizado (nas subcategorias, parte da categoria-mãe). <b className="text-ink">% exec.</b> = realizado ÷ previsto. <b className="text-ink">Ritmo</b> = % exec. ÷ {pc(pace)} (parte do ano que já passou): acima de 100% está acima do esperado para {MONTH[period]}, abaixo de 100%, abaixo do esperado. <b className="text-ink">Pace em R$</b> = realizado menos o valor esperado até agora (previsto × {pc(pace)}).
         {projection && st === "done" && period < 6 ? <> <b className="text-ink">Projeção</b> = onde o ano deve fechar; <b className="text-ink">vs LOA</b> compara a projeção com o previsto na lei.</> : null}
       </p>
 

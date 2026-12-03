@@ -16,7 +16,7 @@ import { SCOPE_SLUG, UFS } from "@/lib/taxonomy";
 import type { Scope } from "@prisma/client";
 import { requireUser } from "@/lib/user";
 
-export const metadata = { title: "ROI do orçamento" };
+export const metadata = { title: "O gasto deu resultado?" };
 export const dynamic = "force-dynamic";
 
 const COLORS = ["#2563eb", "#db2777", "#0e8a5f", "#ca8a04", "#7c3aed", "#c2410c"];
@@ -126,7 +126,7 @@ async function RoiContent({ searchParams }: { searchParams: Promise<{ esfera?: s
 
   return (
     <div>
-      <PageHeader eyebrow={`Números · ${place} · orçamento × indicadores`} title="ROI do orçamento" />
+      <PageHeader eyebrow={`Números · ${place} · orçamento × indicadores`} title="O gasto deu resultado?" />
       <ScopeTabs base="/roi" scope={scope} noAll />
 
       <section className="mb-6 rounded-2xl border border-line bg-surface p-5">

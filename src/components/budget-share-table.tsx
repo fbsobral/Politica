@@ -96,7 +96,7 @@ export function BudgetShareTable({ items, scope, view, year, population, entity 
 
   const heads: [Col, string, "left" | "right", string?][] = [
     ["name", catLabel, "left"],
-    ["value", isExp ? "Empenhado" : "Arrecadado", "right"],
+    ["value", isExp ? "Reservado (empenhado)" : "Arrecadado", "right"],
     ["share", "% do total", "right", "Parte do total (nas subcategorias, parte da categoria-mãe)"],
     ...(population ? [["perCapita", "Por habitante", "right"] as [Col, string, "left" | "right"]] : []),
   ];

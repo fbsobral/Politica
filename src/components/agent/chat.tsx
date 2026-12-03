@@ -40,7 +40,7 @@ function suggestionsFor(path: string, h: ChatHints): string[] {
   if (at("/diagnostico")) return ["Qual é o gargalo mais grave aqui?", "Quanto vai para juros comparado à saúde?", "O que dá para fazer sem cortar o social?"];
   if (at("/pib")) return ["Quem puxou o PIB este ano?", "Por que a indústria de transformação está fraca?", "Como está o agro comparado a 2025?"];
   if (at("/inflacao")) return ["A inflação está dentro da meta?", "O que mais pesa no bolso agora?", "O que o mercado espera para os juros?"];
-  if (at("/orcamento") || at("/expectativa-fiscal")) return [`Para onde vai o dinheiro de ${h.city}?`, "A LOA está sendo cumprida este ano?", "Quanto se gasta por habitante em saúde?"];
+  if (at("/orcamento") || at("/expectativa-fiscal")) return [`Para onde vai o dinheiro de ${h.city}?`, "O orçamento está sendo cumprido este ano?", "Quanto se gasta por habitante em saúde?"];
   if (at("/impostos") || at("/salarios")) return ["Quem paga mais imposto no Brasil?", "O Brasil cobra muito imposto sobre consumo?", "Os salários estão perdendo espaço no PIB?"];
   if (at("/indicadores") || at("/score")) return ["Mostre o desemprego dos últimos 10 anos", "Como a pobreza mudou por governo?", `Compare a mortalidade infantil de ${h.city} com o Brasil`];
   if (at("/ibovespa")) return ["Por que a bolsa caiu no último dia forte?", "Como o dólar afeta o Ibovespa?", "Como foi a bolsa em 12 meses?"];

@@ -126,7 +126,7 @@ function Detail({ b }: { b: BudgetData }) {
                 note="Quanto da dotação atualizada do ano corrente já foi empenhada até o último bimestre. O pace compara isso com a parte do ano que já passou: acima de 100% está acima do esperado."
                 ask={{ title: `Execução ${c?.year ?? ""} · ${b.entity}`, text: `Execução do orçamento de ${b.entity} em ${c?.year} (${c ? PERIOD_LABEL[c.period] : "?"}): ${exec !== null ? pct(exec, 0) : "?"} da dotação atualizada empenhada${pace !== null ? `; pace ${pct(pace, 0)} (${pace >= 1 ? "acima" : "abaixo"} do esperado para ${elapsed !== null ? pct(elapsed, 0) : "?"} do ano` + ")" : ""}.`, suggestions: ["O gasto está no ritmo esperado?", "O que significa execução do orçamento?", "Onde ver o previsto x realizado?"] }}
                 bar={exec !== null && elapsed !== null ? { kind: "pace" as const, fill: exec, tick: elapsed, color: `var(--${b.scope.toLowerCase()})`, label: `Executado: ${pct(exec, 0)}; esperado até agora: ${pct(elapsed, 0)}` } : undefined}
-                rows={[["Empenhado", c ? brlShort(c.expense.committed) : "—"], ["Dotação atualizada", c ? brlShort(c.expense.updated) : "—"], ["Pace", pace !== null ? `${pace >= 1 ? "▲" : "▼"} ${pct(pace, 0)}` : "—"]]}
+                rows={[["Reservado (empenhado)", c ? brlShort(c.expense.committed) : "—"], ["Dotação atualizada", c ? brlShort(c.expense.updated) : "—"], ["Pace", pace !== null ? `${pace >= 1 ? "▲" : "▼"} ${pct(pace, 0)}` : "—"]]}
                 link={c ? { href: `/expectativa-fiscal?esfera=${b.scope.toLowerCase()}`, label: "Expectativa fiscal →" } : undefined}
               />
             </>

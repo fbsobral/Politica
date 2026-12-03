@@ -28,7 +28,7 @@ const MENU: Entry[] = [
       { href: "/diagnostico", label: "Diagnóstico", hint: "Lacunas e gargalos do gasto", icon: <IconShield />, match: (p) => p.startsWith("/diagnostico") },
       { href: "/pilares", label: "Pilares", hint: "Saúde, educação, saneamento… com metas", icon: <IconChart />, match: (p) => p.startsWith("/pilares") },
       { href: "/orcamento", label: "Orçamento", hint: "Para onde vai o dinheiro", icon: <IconCoins />, match: (p) => p.startsWith("/orcamento") },
-      { href: "/expectativa-fiscal", label: "Expectativa fiscal", hint: "A LOA está sendo cumprida?", icon: <IconCoins />, match: (p) => p.startsWith("/expectativa-fiscal") },
+      { href: "/expectativa-fiscal", label: "Orçamento do ano", hint: "O orçamento aprovado está sendo cumprido?", icon: <IconCoins />, match: (p) => p.startsWith("/expectativa-fiscal") },
       { href: "/pib", label: "PIB por setor", hint: "Agro, indústria e serviços, trimestre a trimestre", icon: <IconChart />, match: (p) => p.startsWith("/pib") },
       { href: "/inflacao", label: "Inflação e juros", hint: "IPCA, Selic e expectativas", icon: <IconChart />, match: (p) => p.startsWith("/inflacao") },
       { href: "/impostos", label: "Impostos", hint: "Carga tributária × outros países", icon: <IconCoins />, match: (p) => p.startsWith("/impostos") },
@@ -36,7 +36,7 @@ const MENU: Entry[] = [
       { href: "/ibovespa", label: "Ibovespa", hint: "A bolsa e o porquê das altas e quedas", icon: <IconChart />, match: (p) => p.startsWith("/ibovespa") },
       { href: "/indicadores", label: "Indicadores", hint: "Séries de 5 a 30 anos", icon: <IconChart />, match: (p) => p.startsWith("/indicadores") },
       { href: "/score", label: "Score dos governos", hint: "Nota de 0 a 100 por ano", icon: <IconChart />, match: (p) => p.startsWith("/score") },
-      { href: "/roi", label: "ROI do orçamento", hint: "O gasto mudou os indicadores?", icon: <IconCoins />, match: (p) => p.startsWith("/roi") },
+      { href: "/roi", label: "O gasto deu resultado?", hint: "O gasto mudou os indicadores?", icon: <IconCoins />, match: (p) => p.startsWith("/roi") },
     ],
   },
   {

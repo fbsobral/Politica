@@ -111,7 +111,7 @@ function execution(f: FiscalData): Finding[] {
       title: `${area.name}: ${pct(-Math.min(gap, cut))} do previsto na LOA de ${f.year} não deve ser gasto`,
       summary: `Pelo ritmo até ${MONTH[f.period]}, ${area.name.toLowerCase()} deve fechar o ano com ${brlShort(proj)}, abaixo dos ${brlShort(it.initial)} aprovados${cut < -0.05 ? `; a própria dotação já foi reduzida em ${pct(-cut)} ao longo do ano` : ""}.`,
       evidence: [
-        { label: "Previsto na LOA", value: brlShort(it.initial) },
+        { label: "Orçado (lei orçamentária)", value: brlShort(it.initial) },
         { label: "Dotação atualizada", value: `${brlShort(it.updated)}${Math.abs(cut) > 0.01 ? ` (${cut >= 0 ? "+" : "−"}${pct(Math.abs(cut))})` : ""}` },
         { label: `Empenhado até ${MONTH[f.period]}`, value: `${brlShort(it.done)} (${pct(it.done / it.initial)})` },
         { label: "Projeção do fechamento", value: `${brlShort(proj)} · faltam ${brlShort(Math.max(0, it.initial - proj))}` },
