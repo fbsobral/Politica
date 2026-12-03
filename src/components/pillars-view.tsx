@@ -128,7 +128,21 @@ function SummaryTable({ r, mode }: { r: PillarsReport; mode: RefMode }) {
   const tot = rows.reduce((a, x) => ({ n: a.n + x.n, ok: a.ok + x.ok, perto: a.perto + x.perto, longe: a.longe + x.longe, sem: a.sem + x.sem }), { n: 0, ok: 0, perto: 0, longe: 0, sem: 0 });
   const cell = (n: number, cls: string) => <td className={`px-2.5 py-2 text-right tabular-nums ${n ? `font-semibold ${cls}` : "text-faint"}`}>{n || "—"}</td>;
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <>
+    <ul className="space-y-2 sm:hidden">
+      {rows.map(({ p, n, ok, perto, longe, sem }) => (
+        <li key={p.id}>
+          <a href={`#${p.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
+            <span aria-hidden className="text-lg">{p.icon}</span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{p.name}</b><span className="flex-none text-[11px] text-faint">{n ? `${ok} de ${n - sem} na meta` : p.nationalOnly ? "só no Brasil" : "sem dado"}</span></span>
+              <span className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-ink/5">{n > 0 && ([[ok, "var(--ok)"], [perto, "var(--estadual)"], [longe, "var(--danger)"], [sem, "var(--line)"]] as [number, string][]).map(([v, c], i) => v > 0 && <span key={i} style={{ width: `${(v / n) * 100}%`, background: c }} />)}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden overflow-x-auto rounded-2xl border border-line bg-surface sm:block">
       <table className="w-full min-w-[760px] border-collapse text-sm">
         <thead>
           <tr className="text-xs text-muted">
@@ -177,6 +191,7 @@ function SummaryTable({ r, mode }: { r: PillarsReport; mode: RefMode }) {
         </tfoot>
       </table>
     </div>
+    </>
   );
 }
 
@@ -261,8 +276,44 @@ function MetricsTable({ p, scope, place, mode, show }: { p: PillarResult; scope:
     );
   };
 
+  // celular: cartões (sem rolar para o lado); computador: a tabela completa
+  const card = (m: MetricResult, child: boolean) => {
+    const ref = refOf(m, mode);
+    const st = statusIn(m, mode);
+    const t = m.trend;
+    const change = t ? formatChange(t.value, m.value, m.unit) : null;
+    return (
+      <details key={`m:${m.id}`} className={`group rounded-xl border border-line bg-surface p-3 ${child ? "ml-4 border-dashed" : ""}`}>
+        <summary className="flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className={`block leading-snug ${child ? "text-sm text-muted" : "font-medium"}`}>{m.name}</span>
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-faint">
+              <span>{m.year}{m.partial ? ` (${m.partial.label})` : ""}</span>
+              {m.level !== scope && <span className="rounded bg-estadual-soft px-1 font-semibold text-estadual">dado do {LEVEL[m.level]}</span>}
+              {t && change && <span className={t.dir === "melhor" ? "text-ok" : t.dir === "pior" ? "text-danger" : ""}>{t.dir === "melhor" ? "melhorou" : t.dir === "pior" ? "piorou" : "estável"} desde {t.year}</span>}
+            </span>
+          </span>
+          <span className="flex-none text-right">
+            <span className="display block text-lg font-semibold tabular-nums leading-tight">{fmt(m, m.value)}</span>
+            {ref && <span className="block text-[11px] text-faint">meta {fmt(m, ref.value)}</span>}
+            <StatusText s={st} />
+          </span>
+        </summary>
+        <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-xs leading-relaxed text-muted">
+          <p>{m.desc}</p>
+          {ref && <p><b className="text-ink">Meta ({BASIS[ref.basis].short}):</b> {ref.text}</p>}
+          <p className="text-faint">Fonte: {m.source}</p>
+        </div>
+      </details>
+    );
+  };
+
   return (
-    <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-surface">
+    <>
+    <div className="mt-4 space-y-2 sm:hidden">
+      {rows.flatMap((m) => [card(m, false), ...m.children.filter((c) => show === "todas" || keep(c)).map((c) => card(c, true))])}
+    </div>
+    <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-line bg-surface sm:block">
       <table className="w-full min-w-[760px] border-collapse text-sm">
         <thead>
           <tr className="text-xs text-muted">
@@ -277,6 +328,7 @@ function MetricsTable({ p, scope, place, mode, show }: { p: PillarResult; scope:
         <tbody>{rows.map((m) => line(m, false))}</tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -360,7 +412,9 @@ export function PillarsDetail({ r }: { r: PillarsReport }) {
   const avail = (m: RefMode) => all.filter((x) => refOf(x, m)).length;
   // veredito em linguagem simples: quantas metas já cumprimos, o pior ponto e o melhor resultado
   const scored = all.filter((m) => m.target && m.better && (m.status === "ok" || m.status === "perto" || m.status === "longe"));
-  const worst = [...scored].filter((m) => m.status === "longe").sort((a, b) => gapOf(b, "meta") - gapOf(a, "meta"))[0];
+  // metas iguais a zero (ex.: "nenhuma moradia precária") ficam fora da escolha: qualquer valor parece infinitamente longe
+  const longe = scored.filter((m) => m.status === "longe");
+  const worst = [...(longe.some((m) => m.target!.value !== 0) ? longe.filter((m) => m.target!.value !== 0) : longe)].sort((a, b) => gapOf(b, "meta") - gapOf(a, "meta"))[0];
   const best = [...scored].filter((m) => m.status === "ok").sort((a, b) => gapOf(a, "meta") - gapOf(b, "meta"))[0];
   const ratio = scored.length ? c.ok / scored.length : 0;
   const vtone: VerdictTone = !scored.length ? "neutral" : ratio >= 0.6 ? "ok" : ratio >= 0.35 ? "warn" : "bad";
