@@ -9,8 +9,9 @@ import { requireUser } from "@/lib/user";
 export const metadata = { title: "Alertas" };
 export const dynamic = "force-dynamic";
 
-export default async function AlertasPage() {
+export default async function AlertasPage({ searchParams }: { searchParams: Promise<{ palavra?: string }> }) {
   const user = await requireUser();
+  const { palavra } = await searchParams;
   const alerts = await db.alert.findMany({ where: { userId: user.id }, include: { politician: true }, orderBy: { createdAt: "desc" } });
   return (
     <div>
@@ -25,7 +26,7 @@ export default async function AlertasPage() {
       <form action={createKeywordAlert} className="card mb-6 flex flex-col gap-2 p-3 sm:flex-row">
         <div className="relative flex-1">
           <IconSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" width={18} height={18} />
-          <input name="keyword" required minLength={3} maxLength={80} placeholder="Palavra-chave ou nome — ex.: reforma tributária" className="input !border-transparent !pl-10" />
+          <input name="keyword" required minLength={3} maxLength={80} defaultValue={palavra?.slice(0, 80)} autoFocus={Boolean(palavra)} placeholder="Palavra-chave ou nome — ex.: reforma tributária" className="input !border-transparent !pl-10" />
         </div>
         <button className="btn btn-primary"><IconBell width={18} height={18} /> Criar alerta</button>
       </form>

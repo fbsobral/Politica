@@ -1,5 +1,6 @@
 "use client";
 
+import { Glossed } from "@/components/glossed";
 import { askLia } from "@/components/agent/ask-button";
 
 export type VerdictTone = "ok" | "warn" | "bad" | "neutral";
@@ -20,8 +21,8 @@ export function Verdict({ tone, text, detail, question }: { tone: VerdictTone; t
   return (
     <section aria-label="Em resumo" className={`mb-6 rounded-2xl border p-4 sm:p-5 ${t.bar}`}>
       <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-muted"><span className={`h-2 w-2 rounded-full ${t.dot}`} aria-hidden />Em resumo · {t.label}</p>
-      <p className="mt-1.5 text-[1.05rem] font-medium leading-snug text-ink sm:text-lg">{text}</p>
-      {detail && <p className="mt-1 text-sm leading-relaxed text-muted">{detail}</p>}
+      <p className="mt-1.5 text-[1.05rem] font-medium leading-snug text-ink sm:text-lg"><Glossed text={text} /></p>
+      {detail && <p className="mt-1 text-sm leading-relaxed text-muted"><Glossed text={detail} /></p>}
       {question && (
         <button type="button" onClick={() => askLia(question)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-brand shadow-card hover:bg-brand-soft">
           <span className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] text-white" style={{ background: "linear-gradient(135deg, var(--brand), #3b6fd1)" }} aria-hidden>L</span>

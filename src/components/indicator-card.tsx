@@ -1,5 +1,6 @@
 "use client";
 
+import { Glossed } from "@/components/glossed";
 import { useState } from "react";
 import { AskButton, type AskFocus } from "@/components/agent/ask-button";
 import { delta, IndicatorChart, partialChange, type ChartSeries } from "@/components/indicator-chart";
@@ -134,7 +135,7 @@ export function IndicatorCard({ d: base }: { d: CardData }) {
               {openSub === s.id && (
                 <div className="mt-2">
                   <IndicatorChart series={s.series} unit={s.unit} decimals={s.decimals} height={150} better={s.better} />
-                  <p className="mt-1 text-xs text-muted">{s.desc} <span className="text-faint">Fonte: {s.source}.</span></p>
+                  <p className="mt-1 text-xs text-muted"><Glossed text={s.desc} /> <span className="text-faint">Fonte: {s.source}.</span></p>
                 </div>
               )}
             </div>
@@ -143,7 +144,7 @@ export function IndicatorCard({ d: base }: { d: CardData }) {
       )}
       <footer className="mt-3 text-xs text-muted">
         <button type="button" onClick={() => setInfo(!info)} aria-expanded={info} className="font-semibold text-brand underline-offset-4 hover:underline">{info ? "Ocultar" : "O que é isso?"}</button>
-        {info && <p className="mt-1.5 leading-relaxed">{d.desc} <span className="text-faint">Fonte: {d.sourceUrl ? <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="underline">{d.source}</a> : d.source}.</span></p>}
+        {info && <p className="mt-1.5 leading-relaxed"><Glossed text={d.desc} /> <span className="text-faint">Fonte: {d.sourceUrl ? <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="underline">{d.source}</a> : d.source}.</span></p>}
       </footer>
     </article>
   );

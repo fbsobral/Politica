@@ -21,3 +21,8 @@ git push origin main
 O `revert` desfaz as mudanças criando novos commits, sem apagar o histórico; dá para voltar atrás do rollback
 depois, se mudar de ideia. Para desfazer só uma parte, reverta apenas o commit daquela mudança
 (cada mudança da rodada está num commit separado, com a descrição do que faz).
+
+## Antes da segunda rodada (termos explicados, "o que eu posso fazer", telas agrupadas) (3/dez/2026)
+
+- **Commit:** `6eb45ac` (Simplificação 6/6)
+- Para voltar só esta segunda rodada: `git revert --no-edit 6eb45ac..HEAD && git push origin main`

@@ -1,5 +1,6 @@
 "use client";
 
+import { Glossed } from "@/components/glossed";
 import { Fragment, useMemo, useState } from "react";
 import { AskButton } from "@/components/agent/ask-button";
 import { ControlBar, Segmented } from "@/components/controls";
@@ -300,7 +301,7 @@ function MetricsTable({ p, scope, place, mode, show }: { p: PillarResult; scope:
           </span>
         </summary>
         <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-xs leading-relaxed text-muted">
-          <p>{m.desc}</p>
+          <p><Glossed text={m.desc} /></p>
           {ref && <p><b className="text-ink">Meta ({BASIS[ref.basis].short}):</b> {ref.text}</p>}
           <p className="text-faint">Fonte: {m.source}</p>
         </div>
