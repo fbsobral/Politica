@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AskButton } from "@/components/agent/ask-button";
 import { MoneyMap } from "@/components/money-map";
+import { Verdict } from "@/components/verdict";
 import { EmptyState, Notice, PageHeader, ScopeTabs } from "@/components/ui";
 import type { BudgetScope } from "@/lib/budget";
 import { getDiagnosis, TYPE_LABEL, type Diagnosis, type Finding, type FindingType } from "@/lib/diagnosis";
@@ -82,8 +83,15 @@ function Card({ f, place }: { f: Finding; place: string }) {
 function Detail({ d, place }: { d: Diagnosis; place: string }) {
   const counts = (Object.keys(TYPE_LABEL) as FindingType[]).map((t) => ({ t, n: d.findings.filter((f) => f.type === t).length }));
   const grave = d.findings.filter((f) => f.severity === 3).length;
+  const top = d.findings[0];
   return (
     <div className="space-y-8">
+      <Verdict
+        tone={!d.findings.length ? "ok" : grave ? "bad" : "warn"}
+        text={d.findings.length ? `Encontramos ${d.findings.length} ${d.findings.length === 1 ? "gargalo" : "gargalos"} no gasto público de ${place}${grave ? `, ${grave} ${grave === 1 ? "grave" : "graves"}` : ""}. O mais importante: ${top.title.charAt(0).toLowerCase()}${top.title.slice(1)}.` : `Com os dados disponíveis, não há gargalo evidente no gasto público de ${place}.`}
+        detail={top ? top.summary : undefined}
+        question={top ? `Explique de forma simples o principal gargalo de ${place}: ${top.title}. Quem é afetado e o que pode ser feito?` : undefined}
+      />
       <section aria-label="Resumo" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <div className="card-flat col-span-2 p-4 sm:col-span-3 lg:col-span-1">
           <p className="eyebrow">Achados</p>

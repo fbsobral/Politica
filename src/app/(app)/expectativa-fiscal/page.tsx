@@ -7,6 +7,7 @@ import { EmptyState, Notice, PageHeader, ScopeTabs } from "@/components/ui";
 import { brlShort, pct, type BudgetScope } from "@/lib/budget";
 import { pib12Label, pibYtdLabel, PIB_RULES } from "@/lib/pib-pct";
 import { brDateTime } from "@/lib/stamp";
+import { Verdict as Summary } from "@/components/verdict";
 import { getFiscal, getFiscalSeries, getPrimaryPct, getPrimaryYtd, type PrimaryYtd, type PrimaryPct, loaStatus, type FiscalData } from "@/lib/fiscal";
 import { SCOPE_SLUG, UFS } from "@/lib/taxonomy";
 import { requireUser } from "@/lib/user";
@@ -103,12 +104,22 @@ function Detail({ f, pibPct, ytd }: { f: FiscalData; pibPct: PrimaryPct | null; 
   // União: o número principal é o do Banco Central (soma mensal, SGS 4639, + = déficit); o RREO fica como linha de apoio
   const bcMain = f.scope === "FEDERAL" && ytd ? -ytd.flow : null;
   const mainVal = bcMain ?? prim?.realized ?? null;
+  // veredito simples: a arrecadação e o gasto vão fechar o ano perto do que a lei aprovou?
+  const rs = loaStatus(pr.value, t.revenue.initial), es = loaStatus(pe.value, t.expense.initial);
+  const word = (x: typeof rs) => (x === "segue" ? "dentro do previsto" : x === "acima" ? "acima do previsto" : x === "abaixo" ? "abaixo do previsto" : "sem previsão para comparar");
+  const sumTone = rs === "abaixo" || es === "acima" ? (rs === "abaixo" && es === "acima" ? "bad" : "warn") : rs && es ? "ok" : "neutral";
   return (
     <div className="space-y-8">
+      <Summary
+        tone={sumTone}
+        text={`Pelo ritmo até ${MONTH[f.period]}, ${f.entity || "o governo"} deve fechar ${f.year} com a arrecadação ${word(rs)} e o gasto ${word(es)} no orçamento aprovado.`}
+        detail={`Até agora entraram ${brlShort(t.revenue.done)} e foram reservados ${brlShort(t.expense.done)} para gastos. A projeção para o fim do ano: ${brlShort(pr.value)} de arrecadação e ${brlShort(pe.value)} de gasto, ${projBalance >= 0 ? `sobra de ${brlShort(projBalance)}` : `falta de ${brlShort(-projBalance)}`}.`}
+        question={`O orçamento de ${f.entity || "meu governo"} está sendo cumprido em ${f.year}? Onde gasta mais e menos do que o previsto?`}
+      />
       <p className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm" role="status">
         <b>Último dado de {f.year}:</b> até {MONTH[f.period]} (RREO do {f.period}º bimestre{f.period === 6 ? ", ano fechado" : ""}).{" "}
         {f.period < 6 && <span className="text-muted">Faltam {MONTH_NAME[f.period * 2 + 1]} e {MONTH_NAME[f.period * 2 + 2]}: o {f.period + 1}º bimestre ainda não foi publicado (o prazo legal é de até 30 dias depois que ele fecha). Nos indicadores do Banco Central já há dados mais recentes, como o % do PIB em 12 meses. </span>}
-        <span className="text-muted">Dados coletados do Tesouro Nacional em <b className="text-ink">{brDateTime(f.fetchedAt)}</b> e renovados a cada 24 horas.</span>
+        <span className="text-muted">Dados coletados do Tesouro Nacional em <b className="text-ink">{brDateTime(f.fetchedAt)}</b> e atualizados uma vez por mês.</span>
       </p>
       <p className="max-w-3xl text-sm text-muted">
         A lei orçamentária (LOA) fixa quanto se espera arrecadar e quanto se pode gastar no ano. Aqui comparamos o que já foi realizado até {MONTH[f.period]} de {f.year} com essas metas e projetamos onde o ano deve fechar.

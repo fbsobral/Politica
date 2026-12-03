@@ -5,6 +5,7 @@ import { AskButton } from "@/components/agent/ask-button";
 import { ControlBar, Segmented } from "@/components/controls";
 import { InfoTip } from "@/components/info-tip";
 import { Notice, StatTile } from "@/components/ui";
+import { Verdict, type VerdictTone } from "@/components/verdict";
 import type { BudgetScope } from "@/lib/budget";
 import { formatChange, formatValue } from "@/lib/indicators/format";
 import { BASIS, statusOf, type Basis } from "@/lib/pillar-basis";
@@ -357,8 +358,19 @@ export function PillarsDetail({ r }: { r: PillarsReport }) {
   const c = countIn(r.pillars.flatMap((p) => p.metrics), mode);
   const gaps = r.pillars.reduce((a, p) => a + p.gaps.length, 0);
   const avail = (m: RefMode) => all.filter((x) => refOf(x, m)).length;
+  // veredito em linguagem simples: quantas metas já cumprimos, o pior ponto e o melhor resultado
+  const scored = all.filter((m) => m.target && m.better && (m.status === "ok" || m.status === "perto" || m.status === "longe"));
+  const worst = [...scored].filter((m) => m.status === "longe").sort((a, b) => gapOf(b, "meta") - gapOf(a, "meta"))[0];
+  const best = [...scored].filter((m) => m.status === "ok").sort((a, b) => gapOf(a, "meta") - gapOf(b, "meta"))[0];
+  const ratio = scored.length ? c.ok / scored.length : 0;
+  const vtone: VerdictTone = !scored.length ? "neutral" : ratio >= 0.6 ? "ok" : ratio >= 0.35 ? "warn" : "bad";
+  const pillarOf = (id: string) => r.pillars.find((p) => flat(p.metrics).some((m) => m.id === id))?.name;
+  const vtext = scored.length
+    ? `${r.place} cumpre ${c.ok} de ${scored.length} metas${c.perto ? ` e está perto de outras ${c.perto}` : ""}.${worst ? ` O ponto mais crítico é ${worst.name.toLowerCase()} (${pillarOf(worst.id)}): ${fmt(worst, worst.value)}, para uma meta de ${fmt(worst, worst.target!.value)}.` : ""}`
+    : `Ainda não há métricas com meta para ${r.place}.`;
   return (
     <div className="space-y-8">
+      <Verdict tone={vtone} text={vtext} detail={best ? `Destaque positivo: ${best.name.toLowerCase()} (${pillarOf(best.id)}), ${fmt(best, best.value)}, melhor que a meta de ${fmt(best, best.target!.value)}.` : undefined} question={`Em ${r.place}, onde estamos piores e por quê? O que dá para fazer?`} />
       <section aria-label="Resumo" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Métricas acompanhadas" value={String(all.length)} hint={`em ${r.pillars.filter((p) => p.metrics.length).length} de ${r.pillars.length} pilares`} />
         <StatTile label="Na meta" value={String(c.ok)} tone={c.ok ? "up" : null} hint={`${c.perto} perto da meta`} />

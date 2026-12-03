@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AskButton } from "@/components/agent/ask-button";
 import { GdpTable, GdpYears } from "@/components/gdp-table";
 import { EmptyState, NationalOnly, Notice, PageHeader, StatTile } from "@/components/ui";
+import { Verdict } from "@/components/verdict";
 import { getGdp, quarterLabel, type GdpData, type GdpRow } from "@/lib/gdp";
 
 export const metadata = { title: "PIB por setor" };
@@ -16,8 +17,20 @@ function Detail({ d }: { d: GdpData }) {
   const by = (code: number) => d.supply.find((r) => r.code === code)!;
   const tiles: { r: GdpRow; label: string }[] = [{ r: d.pib, label: "PIB" }, { r: by(90687), label: "Agropecuária" }, { r: by(90691), label: "Indústria" }, { r: by(90696), label: "Serviços" }];
   const period = `${quarterLabel(L.q)} de ${L.year} × mesmo período de ${L.year - 1}`;
+  // quem mais somou e quem mais tirou do crescimento (peso × crescimento)
+  const contrib = d.supply.filter((r) => r.parent && r.share != null && r.acc != null).map((r) => ({ r, c: r.share! * r.acc! })).concat(d.supply.filter((r) => r.code === 90687 && r.share != null && r.acc != null).map((r) => ({ r, c: r.share! * r.acc! })));
+  const up = [...contrib].sort((a, b) => b.c - a.c)[0];
+  const down = [...contrib].sort((a, b) => a.c - b.c)[0];
+  const g = d.pib.acc ?? 0;
+  const prevG = d.pib.annual[L.year - 1];
   return (
     <div className="space-y-8">
+      <Verdict
+        tone={g >= 2 ? "ok" : g >= 0 ? "warn" : "bad"}
+        text={`A economia cresceu ${pct(d.pib.acc)} em ${L.year} até o ${L.q}º trimestre, comparado ao mesmo período de ${L.year - 1}${prevG != null ? ` (em ${L.year - 1} inteiro, foram ${pct(prevG)})` : ""}.`}
+        detail={up && down ? `Quem mais puxou: ${up.r.name.toLowerCase()} (${pct(up.r.acc)}). Quem mais segurou: ${down.r.name.toLowerCase()} (${pct(down.r.acc)}).` : undefined}
+        question={`Por que a economia está crescendo ${pct(d.pib.acc)} em ${L.year}? O que isso muda para o emprego e para a renda?`}
+      />
       <section aria-label="Resumo" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map(({ r, label }) => <StatTile key={r.code} label={`${label} · ${L.year}`} value={pct(r.acc)} tone={tone(r.acc)} hint={`${quarterLabel(L.q)} · em ${L.year - 1}: ${pct(r.annual[L.year - 1])}`} />)}
       </section>

@@ -5,6 +5,7 @@ import { MiniCard } from "@/components/mini-card";
 import { EmptyState, NationalOnly, Notice, PageHeader } from "@/components/ui";
 import { brDateTime } from "@/lib/stamp";
 import { requireUser } from "@/lib/user";
+import { Verdict } from "@/components/verdict";
 import { cmnMeta, getInflation, META_FROM, INTL, statusOf, type Band, type InflationData, type Pillar } from "@/lib/inflation";
 
 export const metadata = { title: "Inflação e juros" };
@@ -58,11 +59,16 @@ function Detail({ d }: { d: InflationData }) {
   const statusCls = st === "dentro" ? "text-ok" : st ? "text-danger" : "";
   const bandBar = (v: number, b: Band) => ({ kind: "band" as const, value: v, lo: b.center - b.tol, hi: b.center + b.tol, max: Math.max(v, b.center + b.tol) * 1.25, color: statusOf(v, b) === "dentro" ? "var(--ok)" : "var(--danger)", label: `Valor ${p2(v)}; meta de ${p2(b.center - b.tol, 1)} a ${p2(b.center + b.tol, 1)}` });
 
+  // o que mais pesa no bolso: peso no IPCA × alta em 12 meses
+  const heavy = [...d.groups].filter((g) => g.y12 != null && g.weight != null).sort((a, b) => b.weight! * b.y12! - a.weight! * a.y12!)[0];
+  const vtext = h.y12 == null ? "Sem o dado mais recente do IPCA agora." : `Os preços subiram ${p2(h.y12)} nos últimos 12 meses: ${st === "dentro" ? "dentro" : st === "acima" ? "acima" : "abaixo"} da meta de ${p2(meta.center, 1)} (o limite vai até ${p2(meta.center + meta.tol, 1)}).`;
+  const vdetail = [heavy ? `O que mais pesou no bolso: ${heavy.name.replace(/^\d+\.\s*/, "").toLowerCase()} (${p2(heavy.y12!)} em 12 meses).` : "", sNow ? `Os juros básicos (Selic) estão em ${p2(sNow.v)} ao ano${realNow != null ? `, cerca de ${p2(realNow, 1)} acima da inflação` : ""}.` : ""].filter(Boolean).join(" ");
   return (
     <div className="space-y-8">
+      <Verdict tone={st === "dentro" ? "ok" : st === "acima" && h.y12! > meta.center + meta.tol + 1 ? "bad" : st ? "warn" : "neutral"} text={vtext} detail={vdetail} question="A inflação e os juros de agora pesam como no meu bolso? O que esperar para os próximos meses?" />
       <p className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm" role="status">
         <b>Último dado:</b> IPCA de {ref ? `${MES[ref.month]} de ${ref.year}` : "—"}{sNow ? <>; Selic (meta) de {MES[sNow.month]} de {sNow.year}</> : ""}{d.focus.date ? <>; Focus de {new Date(`${d.focus.date}T12:00:00`).toLocaleDateString("pt-BR")}</> : ""}.{" "}
-        <span className="text-muted">Dados coletados do IBGE e do Banco Central em <b className="text-ink">{brDateTime(d.fetchedAt)}</b> e renovados a cada 12 horas.</span>
+        <span className="text-muted">Dados coletados do IBGE e do Banco Central em <b className="text-ink">{brDateTime(d.fetchedAt)}</b> e atualizados uma vez por mês.</span>
       </p>
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">
