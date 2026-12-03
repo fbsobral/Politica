@@ -168,8 +168,47 @@ function Panel({ scope, year, period, plan, projection, view, base, sort, stage 
     );
   };
 
+  // celular: cartões com o essencial (quanto já foi, de quanto, e se vai fechar dentro do orçado)
+  const mcard = (i: PlanItem, child: boolean) => {
+    const b = baseOf(i), d = doneOf(i), r = rate(i), dev = devOf(i);
+    const status = dev === null ? null : Math.abs(dev) <= TOL ? "segue" : dev > 0 ? "acima" : "abaixo";
+    const bad = status !== null && status !== "segue" && (isExp ? status === "acima" : status === "abaixo");
+    return (
+      <div key={`${child ? "c" : "p"}:${i.code}`} className={`rounded-xl border border-line bg-surface px-3 py-2.5 ${child ? "ml-4 border-dashed" : ""}`}>
+        <div className="flex items-start justify-between gap-3">
+          <span className={`min-w-0 leading-snug ${child ? "text-sm text-muted" : "font-medium"}`}>{i.name}</span>
+          <span className="display flex-none text-lg font-semibold tabular-nums">{r === null ? "—" : pc(r)}</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/5"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, (r ?? 0) * 100))}%` }} /></div>
+        <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[11px] text-faint">
+          <span>{brl(d)} de {brl(b)}</span>
+          {status && <span className={`font-semibold ${status === "segue" ? "text-ok" : bad ? "text-danger" : "text-muted"}`}>{status === "segue" ? "✓ deve fechar dentro do orçado" : `${status === "acima" ? "▲ deve passar" : "▼ deve ficar abaixo"} do orçado (${signedPc(dev!)})`}</span>}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="min-w-0 overflow-x-auto rounded-2xl border border-line bg-surface">
+    <>
+    <div className="space-y-2 sm:hidden">
+      {rows.map((i) => {
+        const ks = i.children?.length ? order(i.children) : [];
+        const isOpen = open.has(i.code);
+        return (
+          <div key={i.code} className="space-y-1.5">
+            {ks.length ? (
+              <button type="button" onClick={() => toggle(i.code)} aria-expanded={isOpen} className="block w-full text-left">
+                {mcard(i, false)}
+                <span className="ml-3 mt-1 block text-[11px] font-semibold text-brand">{isOpen ? "▾ esconder" : `▸ ver ${ks.length} subáreas`}</span>
+              </button>
+            ) : mcard(i, false)}
+            {isOpen && ks.map((k) => mcard(k, true))}
+          </div>
+        );
+      })}
+      <p className="px-1 text-[11px] text-faint">Percentual = quanto do orçado já foi {isExp ? "reservado (empenhado)" : "arrecadado"} até {MONTH[period]}.</p>
+    </div>
+    <div className="hidden min-w-0 overflow-x-auto rounded-2xl border border-line bg-surface sm:block">
       <table className="w-full min-w-[840px] border-collapse text-sm">
         <thead>
           <tr className="text-xs text-muted">
@@ -212,6 +251,7 @@ function Panel({ scope, year, period, plan, projection, view, base, sort, stage 
         </tfoot>
       </table>
     </div>
+    </>
   );
 }
 

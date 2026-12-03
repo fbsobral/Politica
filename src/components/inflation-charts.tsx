@@ -304,7 +304,38 @@ export function InflationPillars({ groups, bc, cores, intl, br, headline }: { gr
         {headline !== null && <> · IPCA geral: <b className="text-ink">{p2(headline)}</b></>}
       </p>
 
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      {/* celular: cartões (toque para abrir os itens de cada grupo) */}
+      <div className="space-y-2 sm:hidden">
+        {rows.map((r) => {
+          const kids = r.children?.length ? order(r.children, false) : [];
+          const key = `${view}:${r.code}`;
+          const isOpen = open.has(key);
+          const card = (x: Pillar, child: boolean) => (
+            <div key={`${child ? "c" : "p"}:${x.code}`} className={`flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 ${child ? "ml-4 border-dashed" : ""}`}>
+              <span className="min-w-0">
+                <span className={`block leading-snug ${child ? "text-sm text-muted" : "font-medium"}`}>{x.name.replace(/^\d+\.\s*/, "")}</span>
+                <span className="text-[11px] text-faint">{x.weight != null ? `peso ${p2(x.weight, 1)} · ` : ""}{x.m != null ? `no mês ${p2(x.m)}` : ""}</span>
+              </span>
+              <span className="flex-none text-right">
+                <span className="display block text-lg font-semibold tabular-nums">{x.y12 != null ? p2(x.y12) : "—"}</span>
+                <StatusChip v={x.y12} band={band} compact />
+              </span>
+            </div>
+          );
+          return (
+            <div key={key} className="space-y-1.5">
+              {kids.length ? (
+                <button type="button" onClick={() => toggle(key)} aria-expanded={isOpen} className="block w-full text-left">
+                  {card(r, false)}
+                  <span className="ml-3 mt-1 block text-[11px] font-semibold text-brand">{isOpen ? "▾ esconder" : `▸ ver ${kids.length} itens`}</span>
+                </button>
+              ) : card(r, false)}
+              {isOpen && kids.filter((k) => k.y12 !== null).map((k) => card(k, true))}
+            </div>
+          );
+        })}
+      </div>
+      <div className="hidden overflow-x-auto rounded-2xl border border-line bg-surface sm:block">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr className="text-xs text-muted">

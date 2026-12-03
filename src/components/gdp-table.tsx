@@ -117,7 +117,35 @@ export function GdpTable({ d }: { d: GdpData }) {
       <p className="mb-3 text-xs text-muted">
         PIB: <b className="text-ink">{pct(d.pib[metric])}</b> ({METRIC[metric].tip.toLowerCase()}). Verde: cresceu; vermelho: caiu{view === "demanda" ? " (nas importações, crescer reduz o PIB)" : ""}.
       </p>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      {/* celular: cartões (toque para abrir os subsetores) */}
+      <div className="space-y-2 sm:hidden">
+        {top.map((r) => {
+          const ks = kids(r);
+          const isOpen = open.has(r.code);
+          const card = (x: GdpRow, child: boolean) => (
+            <div key={x.code} className={`flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 ${child ? "ml-4 border-dashed" : ""}`}>
+              <span className="min-w-0">
+                <span className={`block leading-snug ${child ? "text-sm text-muted" : "font-medium"}`}>{x.name}</span>
+                <span className="text-[11px] text-faint">peso {share(x.share)} · {prevYear}: {pct(x.annual[prevYear])}</span>
+              </span>
+              <span className={`display flex-none text-lg font-semibold tabular-nums ${tone(val(x), x.code === 93408)}`}>{pct(val(x))}</span>
+            </div>
+          );
+          return (
+            <div key={r.code} className="space-y-1.5">
+              {ks.length ? (
+                <button type="button" onClick={() => toggle(r.code)} aria-expanded={isOpen} className="block w-full text-left">
+                  {card(r, false)}
+                  <span className="ml-3 mt-1 block text-[11px] font-semibold text-brand">{isOpen ? "▾ esconder" : `▸ ver ${ks.length} subsetores`}</span>
+                </button>
+              ) : card(r, false)}
+              {isOpen && ks.map((k) => card(k, true))}
+            </div>
+          );
+        })}
+        <div className="flex items-center justify-between rounded-xl bg-ink/5 px-3 py-2.5 font-semibold"><span>PIB</span><span className={`tabular-nums ${tone(d.pib[metric])}`}>{pct(d.pib[metric])}</span></div>
+      </div>
+      <div className="hidden overflow-x-auto rounded-2xl border border-line bg-surface sm:block">
         <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead>
             <tr className="text-xs text-muted">
