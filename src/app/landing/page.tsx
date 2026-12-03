@@ -83,7 +83,7 @@ const GROUPS: { id: string; eyebrow: string; title: string; text: string; items:
       { icon: <IconGauge />, title: "Salários e lucros", text: "Quanto da renda do país vai para os salários e quanto fica com o capital, a taxa de exploração e a taxa de lucro, em até 50 anos e por governo." },
       { icon: <IconTrend />, title: "Ibovespa", text: "A bolsa em até 5 anos, com cada alta e queda forte ligada às notícias do dia e ao provável motivo." },
       { icon: <IconChart />, title: "Indicadores", text: "Economia, dívida, segurança, pobreza e mais, em até 30 anos." },
-      { icon: <IconGauge />, title: "Score dos governos", text: "Uma nota de 0 a 100 por ano, metade economia e metade social, com a régua que você escolher." },
+      { icon: <IconGauge />, title: "Nota dos governos", text: "Uma nota de 0 a 100 por ano, metade economia e metade social, com a régua que você escolher." },
       { icon: <IconCoins />, title: "O gasto deu resultado?", text: "O gasto em cada área mudou os indicadores dessa área?" },
     ],
   },

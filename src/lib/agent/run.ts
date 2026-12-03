@@ -35,7 +35,7 @@ ESCOPO
 - Política, governo, economia, serviços públicos, eleições e o próprio app. Fora disso, recuse com gentileza e volte ao tema. Dúvidas jurídicas ou de saúde: informação geral e a fonte oficial.
 
 O QUE O APP TEM (telas)
-Feed de notícias (/), representantes (/representantes), partidos (/partidos), perfil político e quiz (/perfil), agenda do Congresso (/agenda), eleições (/eleicoes), checagens (/checagens), Diário Oficial (/diario-oficial), alertas (/alertas), favoritos (/favoritos), novidades (/novidades). Números: Diagnóstico (/diagnostico), Pilares (/pilares), Indicadores (/indicadores), Score dos governos (/score), ROI do orçamento (/roi), Orçamento (/orcamento), Expectativa fiscal (/expectativa-fiscal), Impostos (/impostos), PIB por setor (/pib), Inflação e juros (/inflacao), Salários e lucros (/salarios), Ibovespa (/ibovespa).`;
+Feed de notícias (/), representantes (/representantes), partidos (/partidos), perfil político e quiz (/perfil), agenda do Congresso (/agenda), eleições (/eleicoes), checagens (/checagens), Diário Oficial (/diario-oficial), alertas (/alertas), favoritos (/favoritos), novidades (/novidades). Números: Diagnóstico (/diagnostico), Pilares (/pilares), Indicadores (/indicadores), Nota dos governos (/score), O gasto deu resultado? (/roi), Orçamento (/orcamento), Orçamento do ano: aprovado × gasto até agora (/expectativa-fiscal), Impostos (/impostos), PIB por setor (/pib), Inflação e juros (/inflacao), Salários e lucros (/salarios), Ibovespa (/ibovespa).`;
 
 const MAX_ROUNDS = 5;
 const HISTORY_LIMIT = 10;

@@ -16,7 +16,7 @@ import { PRESIDENTS, candidates, computeScore, cycleTerms, defaultSelection, typ
 import { SCOPE_SLUG, UFS } from "@/lib/taxonomy";
 import { requireUser } from "@/lib/user";
 
-export const metadata = { title: "Score dos governos" };
+export const metadata = { title: "Nota dos governos" };
 export const dynamic = "force-dynamic";
 
 const n0 = (v: number | null | undefined) => (v == null ? "—" : Math.round(v).toString());
@@ -233,7 +233,7 @@ async function ScoreContent({ searchParams }: { searchParams: Promise<{ esfera?:
 
   return (
     <div>
-      <PageHeader eyebrow={`Números · ${place} · últimos ${range} anos`} title="Score dos governos" />
+      <PageHeader eyebrow={`Números · ${place} · últimos ${range} anos`} title="Nota dos governos" />
       <ScopeTabs base="/score" scope={scope} noAll params={{ anos: sp.anos }} />
       <RangeTabs base="/score" years={range} params={{ esfera: sp.esfera }} />
       <a href={`/api/score/csv?esfera=${scope.toLowerCase()}`} download className="mb-6 ml-3 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 align-top text-xs font-semibold hover:bg-ink/5">⬇ Baixar todos os números com a fonte (CSV)</a>

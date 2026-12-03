@@ -24,7 +24,7 @@ export default async function MaisPage() {
     { href: "/salarios", t: "Salários e lucros", d: "Participação dos salários, taxa de exploração e de lucro", i: <IconChart /> },
     { href: "/ibovespa", t: "Ibovespa", d: "A bolsa em 5 anos e o motivo das altas e quedas", i: <IconChart /> },
     { href: "/indicadores", t: "Indicadores", d: "Economia, dívida, segurança e pobreza em 10 anos", i: <IconChart /> },
-    { href: "/score", t: "Score dos governos", d: "Nota por ano: 50% economia, 50% social", i: <IconChart /> },
+    { href: "/score", t: "Nota dos governos", d: "Nota por ano: 50% economia, 50% social", i: <IconChart /> },
     { href: "/roi", t: "O gasto deu resultado?", d: "O gasto público deu resultado nos indicadores?", i: <IconCoins /> },
     { href: "/checagens", t: "Checagem de fatos", d: "Boatos e declarações verificados", i: <IconShield /> },
     { href: "/diario-oficial", t: "Diário Oficial", d: `Edições de ${user.municipality}`, i: <IconStar /> },

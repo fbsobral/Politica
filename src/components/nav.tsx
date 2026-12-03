@@ -35,7 +35,7 @@ const MENU: Entry[] = [
       { href: "/salarios", label: "Salários e lucros", hint: "Salários, exploração e lucro", icon: <IconChart />, match: (p) => p.startsWith("/salarios") },
       { href: "/ibovespa", label: "Ibovespa", hint: "A bolsa e o porquê das altas e quedas", icon: <IconChart />, match: (p) => p.startsWith("/ibovespa") },
       { href: "/indicadores", label: "Indicadores", hint: "Séries de 5 a 30 anos", icon: <IconChart />, match: (p) => p.startsWith("/indicadores") },
-      { href: "/score", label: "Score dos governos", hint: "Nota de 0 a 100 por ano", icon: <IconChart />, match: (p) => p.startsWith("/score") },
+      { href: "/score", label: "Nota dos governos", hint: "De 0 a 100 por ano, por governo", icon: <IconChart />, match: (p) => p.startsWith("/score") },
       { href: "/roi", label: "O gasto deu resultado?", hint: "O gasto mudou os indicadores?", icon: <IconCoins />, match: (p) => p.startsWith("/roi") },
     ],
   },

@@ -242,7 +242,7 @@ export const MODULE_TOURS: Tour[] = [
   },
   {
     id: "score",
-    name: "Score dos governos",
+    name: "Nota dos governos",
     match: at("/score"),
     steps: [
       { screen: "score", art: "target", title: "Uma nota para cada ano", text: "De 0 a 100, metade economia e metade indicadores sociais. Compare governos e veja os anos de melhora e de piora." },

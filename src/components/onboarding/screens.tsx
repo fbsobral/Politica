@@ -361,7 +361,7 @@ export const SCREENS: Record<string, () => React.ReactNode> = {
     </Frame>
   ),
   score: () => (
-    <Frame title="Score dos governos">
+    <Frame title="Nota dos governos">
       <Hl className="flex h-[78px] items-end gap-1 rounded-lg border border-line bg-surface p-1.5">
         {[48, 52, 41, 58, 61, 55, 64, 66].map((v, i) => <span key={i} className="flex flex-1 flex-col items-center gap-0.5"><span className="text-[7px] font-semibold">{v}</span><span className="w-full rounded-t-[3px] bg-brand" style={{ height: `${v * 0.8}px` }} /></span>)}
       </Hl>

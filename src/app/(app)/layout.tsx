@@ -5,6 +5,7 @@ import { IconLogo, IconSettings, IconShield } from "@/components/icons";
 import { AgentLauncher } from "@/components/agent/launcher";
 import { DesktopNav, MobileNav } from "@/components/nav";
 import { UserMenu } from "@/components/user-menu";
+import { SectionTabs } from "@/components/section-tabs";
 import { Onboarding, TourButton } from "@/components/onboarding/tour";
 import { seenKey, slidesOf, unseenRelease } from "@/lib/releases";
 import { UFS } from "@/lib/taxonomy";
@@ -43,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <UserMenu isAdmin={isAdmin} />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8"><Suspense fallback={null}><SectionTabs /></Suspense>{children}</main>
       <footer className="mx-auto max-w-6xl px-4 pb-10 text-xs leading-relaxed text-faint sm:px-6">
         <p>
           {UFS[user.uf]} · Notícias coletadas de feeds públicos a cada hora e classificadas por IA. Representantes: Câmara dos Deputados, Senado e TSE.
