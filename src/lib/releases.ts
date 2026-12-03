@@ -28,11 +28,50 @@ export const SCREEN_OPTIONS: { v: string; l: string }[] = [
   { v: "elections", l: "Eleições" }, { v: "numbers", l: "Números" }, { v: "diagnosis", l: "Diagnóstico" }, { v: "money-map", l: "Mapa do dinheiro" },
   { v: "pillars", l: "Pilares" }, { v: "pillar-basis", l: "Pilares: origem das metas" }, { v: "gdp", l: "PIB por setor" }, { v: "taxes", l: "Impostos" },
   { v: "labor-share", l: "Salários e lucros" }, { v: "infl-meta", l: "Inflação" }, { v: "ibov-chart", l: "Ibovespa" }, { v: "budget-line", l: "Orçamento" },
-  { v: "fiscal-cards", l: "Expectativa fiscal" }, { v: "indicator", l: "Indicadores" }, { v: "score", l: "Score" }, { v: "chat", l: "Assistente" },
+  { v: "fiscal-cards", l: "Orçamento do ano" }, { v: "indicator", l: "Indicadores" }, { v: "score", l: "Nota dos governos" }, { v: "chat", l: "Lia (assistente)" },
 ];
 
 /** Rascunhos combinados com o time: entram como rascunho (nunca sobrescrevem o que o admin já editou). */
 export const RELEASE_DRAFTS: ReleaseDraft[] = [
+  {
+    // junta as novidades de novembro com a simplificação de dezembro: um e-mail só para os usuários
+    slug: "2026-12",
+    title: "O Política ficou mais simples",
+    summary: "Conheça a Lia, a assistente que entende tudo o que está no app e responde por texto ou por voz. A página inicial agora mostra sua cidade em 1 minuto, cada tela começa com um resumo em linguagem simples e os termos difíceis se explicam com um toque.",
+    slides: [
+      {
+        screen: "chat",
+        title: "Conheça a Lia",
+        text: "A Lia sabe tudo o que está no Política: notícias, quem te representa, o orçamento, os indicadores e os resultados da sua cidade, do seu estado e do país. Ela responde em linguagem simples, mostra gráficos e leva você à tela certa.",
+        tips: ["Fale pelo microfone ou digite", "Toque em “Perguntar” ao lado de um gráfico para falar sobre ele", "No ? do topo: “Lia, me explica esta tela”"],
+        links: [{ href: "/conversar", label: "Conversar com a Lia" }],
+      },
+      {
+        art: "compass",
+        title: "Sua cidade em 1 minuto",
+        text: "A página inicial agora começa pelo que importa: como a cidade está nas metas, para onde vai o dinheiro (em reais por pessoa por mês), quem decide e o que mudou na semana.",
+        links: [{ href: "/", label: "Ver minha cidade" }],
+      },
+      {
+        screen: "pillars",
+        title: "Resultados, não só dinheiro",
+        text: "Em Pilares, cada área do governo (saúde, educação, saneamento, segurança, trabalho…) tem o nosso resultado, a meta (muitas vezes a média dos países da OCDE ou a meta da ONU) e quem é responsável: prefeitura, estado ou União.",
+        tips: ["“O que eu posso fazer?”: quem cobrar, alertas e como participar", "No celular, tudo em cartões"],
+        links: [{ href: "/pilares", label: "Ver Pilares" }],
+      },
+      {
+        art: "target",
+        title: "Cada tela começa com um resumo",
+        text: "Antes dos gráficos e tabelas, uma frase diz se está bom ou ruim e o que isso significa. As palavras difíceis (como LOA, Selic ou PIB) aparecem sublinhadas: um toque e elas se explicam.",
+      },
+      {
+        screen: "gdp",
+        title: "Novos números",
+        text: "PIB por setor (quem puxou e quem segurou a economia), Diagnóstico do gasto público, Impostos comparados com outros países e Salários e lucros. Todos os dados vão até o parcial de 2026, comparado com o mesmo período do ano anterior.",
+        links: [{ href: "/pib", label: "Ver PIB por setor" }, { href: "/diagnostico", label: "Ver Diagnóstico" }],
+      },
+    ],
+  },
   {
     slug: "2026-11",
     title: "Novidades de novembro",
@@ -102,7 +141,7 @@ export async function unseenRelease(user: { createdAt: Date; onboarding: unknown
 
 export function releaseEmailHtml(r: Pick<Release, "title" | "summary" | "slides" | "slug">, to?: string): string {
   const base = appUrl();
-  const slides = slidesOf(r).filter((s) => s.screen || s.links?.length); // o primeiro slide (visão geral) já está no resumo
+  const slides = slidesOf(r).filter((s, i) => !(i === 0 && !s.screen && !s.links?.length)); // um primeiro slide só de visão geral já está no resumo
   const items = slides.map((s) => `
     <div style="border-top:1px solid #e4e4e7;padding:14px 0">
       <p style="margin:0 0 4px;font-size:16px;font-weight:700">${escapeHtml(s.title)}</p>

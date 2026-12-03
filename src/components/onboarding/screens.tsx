@@ -515,10 +515,10 @@ export const SCREENS: Record<string, () => React.ReactNode> = {
     </Frame>
   ),
   chat: () => (
-    <Frame title="Pergunte">
+    <Frame title="Lia">
       <Bubble me>A prefeitura está gastando o que prometeu em saúde?</Bubble>
-      <Bubble>Até outubro, empenhou <b className="text-ink">74%</b> do previsto. Pelo ritmo dos anos anteriores, deve fechar perto da LOA.</Bubble>
-      <Hl className="flex gap-1 p-0.5"><Chip>E a educação?</Chip><Chip>O que é empenho?</Chip></Hl>
+      <Bubble><b className="text-ink">Sim, está no ritmo.</b> Até outubro, já reservou 74% do orçamento da saúde e deve fechar o ano perto do previsto.</Bubble>
+      <Hl className="flex gap-1 p-0.5"><Chip>E a educação?</Chip><Chip>🎤 Falar</Chip></Hl>
     </Frame>
   ),
 };

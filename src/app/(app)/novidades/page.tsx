@@ -22,7 +22,7 @@ export default async function NovidadesPage() {
               {r.summary && <p className="mt-1 text-muted">{r.summary}</p>}
             </header>
             <div className="grid gap-3 sm:grid-cols-2">
-              {slidesOf(r).filter((s) => s.screen || s.links?.length).map((s) => (
+              {slidesOf(r).filter((s, i) => !(i === 0 && !s.screen && !s.links?.length)).map((s) => (
                 <section key={s.title} className="card-flat overflow-hidden">
                   {s.screen && SCREENS[s.screen] && (
                     <div className="flex h-36 items-end justify-center overflow-hidden bg-brand-soft px-4 pt-3" aria-hidden>
