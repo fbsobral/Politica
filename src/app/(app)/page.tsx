@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { Branch, NewsCategory, Scope, SourceCategory } from "@prisma/client";
+import { Suspense } from "react";
 import { ArticleCard, type ArticleView } from "@/components/article-card";
+import { CityMinute, CityMinuteSkeleton } from "@/components/city-minute";
 import { FeedFilters } from "@/components/feed-filters";
 import { IconFilter, IconOfficial, IconX } from "@/components/icons";
 import { RememberFilters } from "@/components/remember-filters";
@@ -11,7 +13,7 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { daysToRunoff } from "@/lib/election";
 import { buildWhere, feedScopeSlug, scopeWhere, type FeedScope } from "@/lib/feed";
-import { BRANCH_LABEL, BRANCH_VALUES, NEWS_CATEGORY_LABEL, SCOPE_LABEL, SCOPE_SLUG, SOURCE_CATEGORY_LABEL, UFS } from "@/lib/taxonomy";
+import { BRANCH_LABEL, BRANCH_VALUES, NEWS_CATEGORY_LABEL, SCOPE_SLUG, SOURCE_CATEGORY_LABEL, UFS } from "@/lib/taxonomy";
 import { requireUser } from "@/lib/user";
 
 export const metadata = { title: "Feed" };
@@ -156,6 +158,12 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         )}
       </header>
 
+      {page === 1 && !sp.q && (
+        <Suspense fallback={<CityMinuteSkeleton />}>
+          <CityMinute user={user} />
+        </Suspense>
+      )}
+
       {daysToRunoff() >= 0 && (
         <Link href="/eleicoes" className="card-flat mb-5 flex items-center justify-between gap-3 px-4 py-3 text-sm transition-shadow hover:shadow-card">
           <span><b>{daysToRunoff() === 0 ? "Hoje é o 2º turno." : `2º turno em ${daysToRunoff()} ${daysToRunoff() === 1 ? "dia" : "dias"}.`}</b> <span className="text-muted">Candidatos, pesquisas e notícias por cargo.</span></span>
@@ -176,7 +184,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
               className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${active ? "bg-ink text-paper" : "text-muted hover:bg-ink/5 hover:text-ink"}`}
             >
               {s === "ALL" ? <span className="h-2 w-2 rounded-full bg-gradient-to-br from-municipal via-estadual to-federal" /> : <span className={`h-2 w-2 rounded-full ${SCOPE_DOT[s]}`} />}
-              {s === "ALL" ? "Todas" : SCOPE_LABEL[s]}
+              {s === "ALL" ? "Todas" : s === "MUNICIPAL" ? "Minha cidade" : s === "ESTADUAL" ? "Meu estado" : "Brasil"}
               <span className={`hidden text-xs font-medium sm:inline ${active ? "opacity-70" : "text-faint"}`}>{n}</span>
             </Link>
           );
